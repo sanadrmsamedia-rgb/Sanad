@@ -21,7 +21,7 @@ Object.assign(TX.ar,{
  searching:"جاري البحث…",
  emptyQ:"أدخل رمز التبرع أولاً للبحث (مثال: SND-4K8P2M).",
  noCtry:"سيظهر التوزيع حسب الدول فور توثيق التبرعات المحددة بدولة.",
- readMore:"اقرأ المزيد ▾",readLess:"عرض أقل ▴",
+ readMore:"اقرأ المزيد",readLess:"عرض أقل",
  fpLink:"نسيت كلمة المرور؟",fpTitle:"استعادة كلمة المرور",fpSend:"إرسال رمز الاستعادة",
  fpCodeLbl:"رمز الاستعادة (6 أرقام)",fpNewPw:"كلمة المرور الجديدة (8 أحرف على الأقل)",
  fpSave:"تحديث كلمة المرور",fpBack:"رجوع لتسجيل الدخول",fpOk:"تم تحديث كلمة المرور بنجاح. يمكنك الدخول الآن.",
@@ -57,7 +57,7 @@ Object.assign(TX.en,{
  searching:"Searching…",
  emptyQ:"Please enter a donation code first (for example: SND-4K8P2M).",
  noCtry:"Country breakdown will appear once verified donations include country details.",
- readMore:"Read more ▾",readLess:"Show less ▴",
+ readMore:"Read more",readLess:"Show less",
  fpLink:"Forgot password?",fpTitle:"Reset password",fpSend:"Send reset code",
  fpCodeLbl:"Reset code (6 digits)",fpNewPw:"New password (at least 8 characters)",
  fpSave:"Update password",fpBack:"Back to sign in",fpOk:"Password updated. You can sign in now.",
@@ -505,8 +505,8 @@ renderNews=function(){
  $("newslist").innerHTML=n.length?n.map(function(x,idx){
   var id=String(x.id||idx),isOpen=!!openNews[id],ex=smartExcerpt(x.text,230);
   var bodyTxt=isOpen||!ex.more?x.text:ex.short;
-  return'<article class="nitem">'+(okImg(x.image)?'<img src="'+esc(optImgUrl(x.image,480))+'" alt="" loading="lazy" decoding="async">':"")+
-   '<div><small>'+new Date(x.date).toLocaleDateString(lang=="ar"?"ar":"en")+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(bodyTxt).replace(/\n/g,"<br>")+'</p>'+
+  return'<article class="nitem">'+(okImg(x.image)?'<img src="'+esc(optImgUrl(x.image,480))+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':"")+
+   '<div><small>'+fmtNewsDate(x.date)+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(bodyTxt).replace(/\n/g,"<br>")+'</p>'+
    (ex.more?'<button type="button" class="nmore" data-nid="'+esc(id)+'">'+esc(t(isOpen?"readLess":"readMore"))+'</button>':"")+'</div></article>';
  }).join(""):'<p class="note">'+esc(t("nonews"))+"</p>";
  var bs=$("newslist").querySelectorAll(".nmore");
@@ -653,7 +653,8 @@ var comQuery="",openRounds={2:true};
 
 function renderMemCard(m){
  var url=optImgUrl(m.photo,240);
- var ph=url?(m._faceZoom?'<span class="img-w"><img src="'+esc(url)+'" alt="'+esc(m.name)+'" loading="lazy" decoding="async" width="96" height="96"></span>':'<img src="'+esc(url)+'" alt="'+esc(m.name)+'" loading="lazy" decoding="async" width="96" height="96">'):'<span class="av">'+esc(String(m.name||"?").trim().charAt(0))+"</span>";
+ var ini=esc(String(m.name||"?").trim().charAt(0)),fb=' onerror="var s=document.createElement(\'span\');s.className=\'av\';s.textContent=\''+ini+'\';(this.closest(\'.img-w\')||this).replaceWith(s)"';
+ var ph=url?(m._faceZoom?'<span class="img-w"><img src="'+esc(url)+'" alt="'+esc(m.name)+'" loading="lazy" decoding="async" width="96" height="96"'+fb+'></span>':'<img src="'+esc(url)+'" alt="'+esc(m.name)+'" loading="lazy" decoding="async" width="96" height="96"'+fb+'>'):'<span class="av">'+ini+"</span>";
  return'<div class="mem'+(m._faceZoom?" face-zoom":"")+'">'+ph+"<b>"+esc(m.name)+"</b>"+(m.role?"<span>"+esc(m.role)+"</span>":"")+"</div>";
 }
 

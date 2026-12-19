@@ -5,8 +5,8 @@
 
 /* ===== donate skin (original block id="skinjs") ===== */
 (function(){
-var L={ar:{title:"تبرع مباشر للرسوم الدراسية",seg:["مرة واحدة","شهري","سنوي"],copy:"نسخ",copied:"تم النسخ",note:"اضغط «تبرع الآن» لتحصل على رمز التبرع، واكتبه في ملاحظة التحويل.",dt:"حوّلت بالفعل؟ ارفع الإيصال",ds:"صورة أو ملف PDF",target:"الهدف: ",gof:"التبرع من خارج السودان عبر GoFundMe ↗"},
-en:{title:"Direct tuition donation",seg:["One-time","Monthly","Yearly"],copy:"Copy",copied:"Copied",note:"Press “Donate now” to get your donation code, and write it in the transfer note.",dt:"Already transferred? Upload your receipt",ds:"Image or PDF",target:"Goal: ",gof:"Donating from outside Sudan? GoFundMe ↗"}};
+var L={ar:{title:"تبرع مباشر للرسوم الدراسية",seg:["مرة واحدة","شهري","سنوي"],copy:"نسخ",copied:"تم النسخ",note:"تأكد أن اسم صاحب الحساب الظاهر عند التحويل هو الاسم المكتوب هنا قبل الإرسال. واضغط «تبرع الآن» لتحصل على رمز التبرع، واكتبه في ملاحظة التحويل.",dt:"حوّلت بالفعل؟ ارفع الإيصال",ds:"صورة أو ملف PDF",target:"الهدف: ",gof:"التبرع من خارج السودان عبر GoFundMe ↗"},
+en:{title:"Direct tuition donation",seg:["One-time","Monthly","Yearly"],copy:"Copy",copied:"Copied",note:"Check the account-holder name shown by your bank matches the name here before sending. Press “Donate now” to get your donation code, and write it in the transfer note.",dt:"Already transferred? Upload your receipt",ds:"Image or PDF",target:"Goal: ",gof:"Donating from outside Sudan? GoFundMe ↗"}};
 function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstElementChild}
 var home=$("home"),hero=home.querySelector(".hero"),ws=el('<div class="ws"><div></div><div></div></div>'),A1=ws.children[0],B=ws.children[1];
 var d=el('<div class="card" id="dcard"><div class="chead"><h1 id="sk_t"></h1><div class="seg" id="sk_seg"></div></div></div>');

@@ -8,7 +8,7 @@ var CONFIG={
                  /* optional: Google sign-in client ID. Leave empty to hide the Google button */                          /* paste your Apps Script link that ends in /exec (a /dev link will not work). Empty = demo mode */
  PAY:[                                 /* payment methods shown to donors */
   {en:"Bankak",ar:"بنكك",account:"2654810",holder:"محمد آدم سبيل"},
-  {en:"Fawry",ar:"فوري",account:"51558221",holder:"الاء علي عبود"}
+  {en:"Fawry",ar:"فوري",account:"51558221",holder:"آلاء علي عبود"}
  ],
  EMAIL:"sanad.rmsa.media@gmail.com",
  SOCIAL:{facebook:"",instagram:"https://www.instagram.com/sanad.rmsa",telegram:"",whatsapp:"",x:"https://x.com/sanad_rmsa",youtube:"",tiktok:""}, /* paste each full link (https://...); empty ones are hidden */
@@ -19,6 +19,8 @@ var CONFIG={
  MONTHLY:[5000,10000,25000,50000],    /* monthly plans in SDG (keep 4) */
  YEARLY:[60000,120000,300000,600000]  /* yearly plans in SDG (keep 4) */
 };
+/* حسابات الدفع مصدرها الوحيد CONFIG.PAY أعلاه؛ إعدادات الأدمن/الشيت لا تستطيع تغييرها أو إظهار حساب قديم */
+CONFIG.PAY.forEach(function(p){Object.freeze(p)});Object.freeze(CONFIG.PAY);
 if(CONFIG.API_URL)D=[];/* لا بيانات تجريبية في وضع الإنتاج */
 /* ============================================================================ */
 Object.assign(TX.en,{signin:"Sign in",ad:"Before you donate",tabs:["Sign in","Create account","Guest"],pw:"Password",btnin:"Sign in",btnup:"Create account",btng:"Continue as guest",gn:"No account needed. Keep your donation code so you can track your donation later.",bademail:"The email is written incorrectly, please check it.",ae0:"Check your email and password.",ae1:"Enter your name and email. The password needs at least 8 characters.",ae2:"This email already has an account. Sign in instead.",net:"Could not complete the request. Please check your code and details, or try again using another browser (such as Chrome or Safari).",so:"Sign out",mh:"My donations",mt:"Hello, {n}. Verified total: {s}. Donations: {c}.",none:"No donations yet.",view:"View impact",close:"Close",
@@ -398,7 +400,7 @@ var ap3=apply;apply=function(){ap3();renderNav()};
 Object.assign(TX.en,{navt:["Home","Donate","Impact","Track","FAQ"],qh:"Donate in seconds",share:"Share",sharetxt:"Help medical students stay in school with Sanad",fh:"Questions and policies",fcon:"Questions? Contact us:",
 fq:[["Where does my donation go?","Every donation pays tuition fees for medical students who cannot afford to continue their studies."],
 ["Will students’ names or photos be published?","Never. We share only group totals and anonymous updates to protect every student’s privacy."],
-["How do I donate?","Choose an amount, transfer through Bankak or Fawry with your donation code in the transfer note, then upload the receipt. Donors abroad can use bank transfer or Wise: email us for details."],
+["How do I donate?","Choose an amount, transfer through Bankak or Fawry with your donation code in the transfer note, then upload the receipt. Donors abroad can donate by card on our GoFundMe page, or email us for bank-transfer details."],
 ["How long does verification take?","We check each transfer by hand, usually within a few days. You will get an email receipt and your donation page will show Verified."],
 ["Can I give every month or every year?","Yes. Choose a plan in Give regularly. We email you a reminder with your code before each gift, and you can pause or cancel any time by replying to that email."],
 ["What if the goal is already reached?","Extra funds carry over to the next semester’s tuition support, so no gift is wasted."],
@@ -406,7 +408,7 @@ fq:[["Where does my donation go?","Every donation pays tuition fees for medical 
 Object.assign(TX.ar,{navt:["الرئيسية","تبرع","الأثر","تتبع","الأسئلة"],qh:"تبرع في ثوانٍ",share:"مشاركة",sharetxt:"ساهم في بقاء طلاب الطب على مقاعد الدراسة مع سند",fh:"الأسئلة والسياسات",fcon:"لديك سؤال؟ تواصل معنا:",
 fq:[["أين يذهب تبرعي؟","يُدفع كل تبرع كرسوم دراسية لطلاب الطب الذين لا يستطيعون مواصلة دراستهم."],
 ["هل تُنشر أسماء الطلاب أو صورهم؟","أبداً. ننشر مجاميع جماعية وتحديثات مجهولة الهوية فقط حفاظاً على خصوصية كل طالب."],
-["كيف أتبرع؟","اختر مبلغاً، وحوّل عبر بنكك أو فوري مع كتابة رمز التبرع في ملاحظة التحويل، ثم ارفع الإيصال. يمكن للمتبرعين من الخارج استخدام التحويل البنكي أو Wise: راسلنا للتفاصيل."],
+["كيف أتبرع؟","اختر مبلغاً، وحوّل عبر بنكك أو فوري مع كتابة رمز التبرع في ملاحظة التحويل، ثم ارفع الإيصال. يمكن للمتبرعين من الخارج التبرع عبر البطاقة من صفحة GoFundMe، أو مراسلتنا لبيانات التحويل البنكي."],
 ["كم يستغرق التحقق؟","نراجع كل تحويل يدوياً، وعادة خلال أيام. ستصلك رسالة إيصال بالبريد وتظهر صفحة تبرعك بحالة تم التحقق."],
 ["هل يمكنني التبرع كل شهر أو كل سنة؟","نعم. اختر خطة في قسم تبرع بانتظام. نرسل لك تذكيراً برمزك قبل كل تبرع، ويمكنك الإيقاف أو الإلغاء في أي وقت بالرد على الرسالة."],
 ["ماذا لو اكتمل الهدف؟","تُرحَّل الأموال الإضافية لدعم رسوم الفصل الدراسي التالي، فلا يضيع أي تبرع."],
@@ -510,11 +512,12 @@ function cApi(a,d){if(CONFIG.API_URL)return api(a,d);d=d||{};var c=dc(),id="x"+D
  lsSet("sanad-content",c);return Promise.resolve({ok:true})}
 function loadContent(){cApi("content").then(function(r){if(r&&r.ok){CNT={news:r.news||[],committee:r.committee||[],needs:r.needs||[]};if(r.settings)applySettings(r.settings);if(r.settings&&r.settings.impactTiers&&r.settings.impactTexts){try{var tArr=r.settings.impactTiers.split(",").map(function(s){return s.trim()});var dArr=r.settings.impactTexts.split("|").map(function(s){return s.trim()});var cards=document.querySelectorAll("#impact .box, #impact .card, #impact div");var matches=[];cards.forEach(function(el){if(el.children.length===0&&el.textContent.indexOf("ج.س")!==-1&&el.parentElement){matches.push(el.parentElement)}});if(matches.length>=4){for(var i=0;i<4;i++){if(tArr[i])matches[i].children[0].textContent=Number(tArr[i]).toLocaleString()+" ج.س";if(dArr[i])matches[i].children[1].textContent=dArr[i]}}}catch(x){}}renderNews();renderCom();renderNeeds();renderAdminLists()}},function(){})}
 function ordTxt(n){return t("ords")[n-1]||n}
-function renderNews(){var n=CNT.news;$("newslist").innerHTML=n.length?n.map(function(x){return'<article class="nitem">'+(okImg(x.image)?'<img src="'+esc(x.image)+'" alt="" loading="lazy">':"")+"<div><small>"+new Date(x.date).toLocaleDateString(lang=="ar"?"ar":"en")+"</small><h3>"+esc(x.title)+"</h3><p>"+esc(x.text).replace(/\n/g,"<br>")+"</p></div></article>"}).join(""):'<p class="note">'+t("nonews")+"</p>"}
+function fmtNewsDate(d){var x=new Date(d);if(isNaN(x))return"";try{return x.toLocaleDateString(lang=="ar"?"ar-u-ca-gregory-nu-latn":"en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){return x.toISOString().slice(0,10)}}
+function renderNews(){var n=CNT.news;$("newslist").innerHTML=n.length?n.map(function(x){return'<article class="nitem">'+(okImg(x.image)?'<img src="'+esc(x.image)+'" alt="" loading="lazy" onerror="this.remove()">':"")+"<div><small>"+fmtNewsDate(x.date)+"</small><h3>"+esc(x.title)+"</h3><p>"+esc(x.text).replace(/\n/g,"<br>")+"</p></div></article>"}).join(""):'<p class="note">'+t("nonews")+"</p>"}
 function renderCom(){var g={};CNT.committee.forEach(function(m){(g[m.round]=g[m.round]||[]).push(m)});
  var rs=Object.keys(g).map(Number).sort(function(a,b){return b-a});
  $("comlist").innerHTML=rs.length?rs.map(function(r){return'<h3 class="rh">'+fill(t("round"),{o:ordTxt(r)})+'</h3><div class="mgrid">'+g[r].map(function(m){
-  var ph=okImg(m.photo)?'<img src="'+esc(m.photo)+'" alt="'+esc(m.name)+'" loading="lazy">':'<span class="av">'+esc(String(m.name).charAt(0))+"</span>";
+  var ph=okImg(m.photo)?'<img src="'+esc(m.photo)+'" alt="'+esc(m.name)+'" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;av&quot;>'+esc(String(m.name).trim().charAt(0))+'</span>\'">':'<span class="av">'+esc(String(m.name).trim().charAt(0))+"</span>";
   return'<div class="mem">'+ph+"<b>"+esc(m.name)+"</b>"+(m.role?"<span>"+esc(m.role)+"</span>":"")+"</div>"}).join("")+"</div>"}).join(""):'<p class="note">'+t("nocom")+"</p>"}
 function renderAdminLists(){if(!adkey){stFilled=false;return}renderNeedAdmin();fillSettings();renderFaqAdmin();
  $("nwlist").innerHTML=CNT.news.map(function(x){return'<div class="arow"><span>'+esc(x.title)+'</span><button class="btn alt sm" data-k="news" data-id="'+esc(x.id)+'" type="button">'+t("del")+"</button></div>"}).join("");
@@ -524,6 +527,7 @@ function renderAdminLists(){if(!adkey){stFilled=false;return}renderNeedAdmin();f
 function showAdmin(on){$("adlogin").classList.toggle("hide",on);$("adbody").classList.toggle("hide",!on);if(on)renderAdminLists()}
 function aerr(id,k){$(id).textContent=t(k);$(id).classList.remove("hide")}
 function shrink(file,max,cb){if(!file){cb(null);return}var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb({name:"p.jpg",type:"image/jpeg",data:c.toDataURL("image/jpeg",.82).split(",")[1]})};im.onerror=function(){cb(null)};im.src=r.result};r.readAsDataURL(file)}
+(function(){var l=$("adminlink");if(l){l.classList.add("hide");l.setAttribute("aria-hidden","true");l.tabIndex=-1}if(location.hash==="#admin")setTimeout(function(){goTab("admin")},0)})();
 $("adminlink").onclick=function(e){e.preventDefault();goTab("admin");if(adkey)cApi("adminCheck",{key:adkey}).then(function(r){showAdmin(!!(r&&r.ok))})};
 $("adgo").onclick=function(){var k=$("adkey").value;cApi("adminCheck",{key:k}).then(function(r){
  if(r&&r.ok){adkey=k;$("aderr").classList.add("hide");showAdmin(true)}else aerr("aderr","aderr")},function(){aerr("aderr","netfail")})};
@@ -601,7 +605,7 @@ fq:[["Who runs Sanad?","Sanad is an initiative of the Ribat Medical Students Ass
 ["How are cases chosen?","Each student fills in a standard form. The screening and documentation committee checks the information and ranks the cases using set criteria, such as family income, absence of a breadwinner, other financial obligations and the number of dependents. Urgent cases and students at risk of suspension are considered first."],
 ["Will students’ names or photos be published?","Never. Student data is kept confidential and is seen only by the head of the screening committee and authorized representatives. We share only group totals and anonymous updates."],
 ["How do you make sure the money reaches the fees?","Every payment gets a numbered invoice, kept with its bank notice, and is recorded in a register by batch. Money is spent only within the approved budget and only for registered students."],
-["How do I donate?","Choose an amount, transfer through Bankak or Fawry with your donation code in the transfer note, then upload the receipt. Donors abroad can use bank transfer or Wise: email us for details."],
+["How do I donate?","Choose an amount, transfer through Bankak or Fawry with your donation code in the transfer note, then upload the receipt. Donors abroad can donate by card on our GoFundMe page, or email us for bank-transfer details."],
 ["How long does verification take?","We check each transfer by hand, usually within a few days. You will get an email receipt and your donation page will show Verified."],
 ["Can I give every month or every year?","Yes. Choose a plan in Give regularly. We email you a reminder with your code before each gift, and you can pause or cancel any time by replying to that email."],
 ["Which reports do you publish?","The organizing committee sends a monthly and a quarterly report to the executive committee, and publishes a final report at the end of each round. See “First round at a glance” in the Impact tab."],
@@ -616,7 +620,7 @@ fq:[["من يدير مبادرة سند؟","سند مبادرة من رابطة 
 ["كيف يتم اختيار الحالات؟","يعبّئ كل طالب استمارة موحدة، وتتحقق لجنة الحصر والتوثيق من البيانات وترتّب الحالات وفق معايير محددة مثل الدخل الأسري وغياب المعيل والالتزامات المالية الأخرى وعدد المعالين. وتُقدَّم الحالات الطارئة والمهددة بالإيقاف."],
 ["هل تُنشر أسماء الطلاب أو صورهم؟","أبداً. بيانات الطلاب سرية ولا يطّلع عليها إلا رئيس لجنة الحصر ومن يخوّلهم. ننشر مجاميع جماعية وتحديثات مجهولة الهوية فقط."],
 ["كيف تتأكدون من وصول المال إلى الرسوم؟","لكل عملية صرف فاتورة مرقّمة تُحفظ مع إشعارها البنكي، وتُسجَّل في سجل حسب الدفعة. ولا يُصرف المال إلا ضمن الميزانية المعتمدة ولطلاب مسجلين فقط."],
-["كيف أتبرع؟","اختر مبلغاً، وحوّل عبر بنكك أو فوري مع كتابة رمز التبرع في ملاحظة التحويل، ثم ارفع الإيصال. يمكن للمتبرعين من الخارج استخدام التحويل البنكي أو Wise: راسلنا للتفاصيل."],
+["كيف أتبرع؟","اختر مبلغاً، وحوّل عبر بنكك أو فوري مع كتابة رمز التبرع في ملاحظة التحويل، ثم ارفع الإيصال. يمكن للمتبرعين من الخارج التبرع عبر البطاقة من صفحة GoFundMe، أو مراسلتنا لبيانات التحويل البنكي."],
 ["كم يستغرق التحقق؟","نراجع كل تحويل يدوياً، وعادة خلال أيام. ستصلك رسالة إيصال بالبريد وتظهر صفحة تبرعك بحالة تم التحقق."],
 ["هل يمكنني التبرع كل شهر أو كل سنة؟","نعم. اختر خطة في قسم تبرع بانتظام. نرسل لك تذكيراً برمزك قبل كل تبرع، ويمكنك الإيقاف أو الإلغاء في أي وقت بالرد على الرسالة."],
 ["ما التقارير التي تنشرونها؟","ترفع اللجنة المنظمة تقريراً شهرياً وآخر فصلياً إلى اللجنة التنفيذية، وتنشر تقريراً ختامياً في نهاية كل دورة. راجع «الدورة الأولى في أرقام» في تبويب الأثر."],
@@ -652,16 +656,17 @@ TKEYS.forEach(function(k){TXD.en[k]=TX.en[k];TXD.ar[k]=TX.ar[k]});
 var TLAB={en:{h1:"Headline on the home page",lead:"Intro under the headline",dn:"Note at the top of the Donate tab",gnn:"Intro of Give regularly",nedn:"Note under Urgent needs",stn:"Note under the students numbers",r1n:"Note under First round at a glance"},
  ar:{h1:"عنوان الصفحة الرئيسية",lead:"التعريف تحت العنوان",dn:"ملاحظة أعلى تبويب التبرع",gnn:"تعريف قسم التبرع بانتظام",nedn:"ملاحظة تحت الاحتياجات العاجلة",stn:"ملاحظة تحت أرقام الطلاب",r1n:"ملاحظة تحت الدورة الأولى في أرقام"}};
 function nums(v){var a=String(v||"").split(/[\s,،]+/).filter(Boolean).map(Number);return a.length==4&&a.every(function(n){return n>=1000})?a:null}
-function applySettings(s){var emOld=CONFIG.EMAIL;SET=s||{};
+function fixAr(x){return typeof x==="string"?x.replace(/(^|\s)اخر(?=\s|$|[.،:؛!?؟])/g,"$1آخر").replace(/(^|\s)الأن(?=\s|$|[.،:؛!?؟])/g,"$1الآن").replace(/\.\s*\./g,"."):x}
+function applySettings(s){var emOld=CONFIG.EMAIL;SET=s||{};["pay","PAY","bankak","fawry","accounts","payment"].forEach(function(k){delete SET[k]});
  if(/^[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]+$/.test(SET.email||""))CONFIG.EMAIL=SET.email;if(/^\+?[0-9 ]{7,20}$/.test(SET.phone||""))CONFIG.PHONE=SET.phone;
  ["en","ar"].forEach(function(l){TX[l].abroad=TX[l].abroad.split(emOld).join(CONFIG.EMAIL)});
  var one=nums(SET.one),mon=nums(SET.mon),yr=nums(SET.yr);
  if(one){TIERS=one;if(TIERS.indexOf(cur.amt)<0)cur.amt=TIERS[1]}if(mon)GP[0]=mon;if(yr)GP[1]=yr;
  SETTINGS_READY=true;if(+SET.goal>0)A[0].goal=+SET.goal;if(SET.ext!==undefined&&SET.ext!==""&&+SET.ext>=0){EXT_GOT=Math.round(+SET.ext);if(STATS_ARRIVED||HOME_FROM_CACHE)A[0].got=BASE_GOT+EXT_GOT}if(SET.paid!==undefined&&SET.paid!=="")STU=+SET.paid;if(SET.wait!==undefined&&SET.wait!=="")STU_LEFT=+SET.wait;if(SET.r1tot!==undefined&&SET.r1tot!=="")HOME_R1TOT=homeNum(SET.r1tot);
- TKEYS.forEach(function(k){["en","ar"].forEach(function(l){var o=SET.texts&&SET.texts[k]&&SET.texts[k][l];TX[l][k]=o||TXD[l][k]})});
+ TKEYS.forEach(function(k){["en","ar"].forEach(function(l){var o=SET.texts&&SET.texts[k]&&SET.texts[k][l];TX[l][k]=fixAr(o||TXD[l][k])})});
  if(STATS_ARRIVED&&!STATS_READY)publishHomeTotals(true);else{if(STATS_READY)saveHomeCache();apply()}}
 function pk(en,ar){return lang=="ar"?(ar||en||""):(en||ar||"")}
-function faqItems(){if(SET.faq&&SET.faq.length)return SET.faq.map(function(x){return lang=="ar"?[x.qa||x.qe,x.aa||x.ae]:[x.qe||x.qa,x.ae||x.aa]});return t("fq")}
+function faqItems(){if(SET.faq&&SET.faq.length)return SET.faq.map(function(x){var q=lang=="ar"?(x.qa||x.qe):(x.qe||x.qa),a=lang=="ar"?(x.aa||x.ae):(x.ae||x.aa);return[fixAr(q),fixAr(a).replace(/Wise/g,"GoFundMe")]});return t("fq")}
 function defFaq(){return TX.ar.fq.map(function(q,i){return{qa:q[0],aa:q[1],qe:TX.en.fq[i][0],ae:TX.en.fq[i][1]}})}
 function fillText(){var sel=$("tx_k"),c0=sel.value;sel.innerHTML=TKEYS.map(function(k){return'<option value="'+k+'">'+TLAB[lang][k]+"</option>"}).join("");sel.value=c0||TKEYS[0];$("tx_ar").value=TX.ar[sel.value];$("tx_en").value=TX.en[sel.value]}
 function fillSettings(force){if(stFilled&&!force)return;stFilled=true;
