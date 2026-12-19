@@ -10,7 +10,7 @@ Object.assign(TX.ar,{
  pLbl:"نسبة التقدم",
  pctDiff:"<b>الفرق بين النسبتين:</b> <b>نسبة التقدم</b> تقيس ما جُمع من المبلغ المطلوب للدورة الحالية، بينما <b>نسبة التغطية</b> تقيس عدد الطلاب الذين سُدِّدت رسومهم فعلياً من إجمالي الطلاب المسجلين في الدورة.",
  cj1t:"انسخ الكود",cj1d:"اختر المبلغ وانسخ كود تبرعك",
- cj2t:"حول واكتبه مع الإيصال",cj2d:"ضعه في ملاحظة التحويل وارفع الإيصال",
+ cj2t:"حول واكتبه مع الإيصال",cj2d:"تأكد أن اسم صاحب الحساب الظاهر عند التحويل مطابق للاسم المكتوب هنا قبل الإرسال، وضع الكود في ملاحظة التحويل وارفع الإيصال",
  cj3t:"تابع أثرك بالكود",cj3d:"ابحث بالكود لمتابعة التحقق والأثر",
  copylink:"نسخ الرابط",copycode:"نسخ الكود",
  rxTitle:"اضغط هنا لرفع صورة الإيصال أو ملف PDF",
@@ -46,7 +46,7 @@ Object.assign(TX.en,{
  pLbl:"Progress",
  pctDiff:"<b>Progress vs. Coverage:</b> <b>Progress %</b> measures funds raised toward this round’s financial goal, whereas <b>Coverage %</b> measures how many registered students have had their tuition paid.",
  cj1t:"Copy the code",cj1d:"Pick an amount & copy your code",
- cj2t:"Transfer & attach receipt",cj2d:"Add code to note & upload receipt",
+ cj2t:"Transfer & attach receipt",cj2d:"Check the account-holder name shown by your bank matches the name here before sending, add the code to the transfer note & upload the receipt",
  cj3t:"Track your impact",cj3d:"Search with your code anytime",
  copylink:"Copy link",copycode:"Copy code",
  rxTitle:"Tap here to upload receipt photo or PDF",
@@ -376,13 +376,13 @@ function makeStepsHtml(){
  $("mob_cta_btn").onclick=function(){goTab("donate")};
 })();
 
-function getR1Total(){if(SET&&SET.r1tot!==undefined&&SET.r1tot!=="")return Math.max(0,+SET.r1tot||0);if(typeof HOME_R1TOT!=="undefined"&&HOME_R1TOT!==null)return HOME_R1TOT;return 36266540}
+function getR1Total(){var v=(SET&&SET.r1tot!==undefined&&SET.r1tot!=="")?+SET.r1tot:(typeof HOME_R1TOT!=="undefined"?HOME_R1TOT:null);return v>0?v:36266540} /* صفر/فارغ من الإعدادات أو الكاش لا يلغي وارد الدورة الأولى */
 function updateHomeCards(){
  var got=0,goal=0;A.forEach(function(x){got+=x.got;goal+=x.goal});
  if(!STATS_READY){if($("sk_alltime"))$("sk_alltime").innerHTML='<div><small>'+esc(t("alltime"))+'</small><strong aria-busy="true">…</strong></div>';if($("sk_fin_wrap"))$("sk_fin_wrap").innerHTML='<div class="fin-grid" aria-busy="true"><div><span>'+esc(t("cGoal"))+'</span><b>…</b></div><div><span>'+esc(t("cGot"))+'</span><b>…</b></div><div class="rem"><span>'+esc(t("cRem"))+'</span><b>…</b></div></div>';if($("home_csteps"))$("home_csteps").innerHTML=makeStepsHtml();if($("don_csteps"))$("don_csteps").innerHTML=makeStepsHtml();if($("mob_cta_txt"))$("mob_cta_txt").textContent=t("cta1");updateMobBar();return}
  var rem=Math.max(goal-got,0),p=goal?Math.min(100,Math.round(got/goal*1000)/10):0;
- var allTime=getR1Total()+got;
- if($("sk_alltime"))$("sk_alltime").innerHTML='<div><small>'+esc(t("alltime"))+'</small><strong>'+money(allTime)+'</strong></div><span class="alltime-tag">'+esc(t("alltimeSub"))+'</span>';
+ var r1Tot=getR1Total(),allTime=r1Tot+got;
+ if($("sk_alltime"))$("sk_alltime").innerHTML='<div><small>'+esc(t("alltime"))+'</small><strong>'+money(allTime)+'</strong></div><span class="alltime-tag">'+esc(t("alltimeSub"))+': '+money(r1Tot)+' + '+money(got)+'</span>';
  if($("sk_plbl"))$("sk_plbl").textContent=t("pLbl");
  if($("sk_fin_wrap"))$("sk_fin_wrap").innerHTML='<div class="fin-grid"><div><span>'+esc(t("cGoal"))+'</span><b>'+money(goal)+'</b></div><div><span>'+esc(t("cGot"))+'</span><b>'+money(got)+'</b></div><div class="rem"><span>'+esc(t("cRem"))+'</span><b>'+money(rem)+'</b></div></div><div class="fin-bar"><i style="width:'+p+'%"></i></div>';
  if($("sk_diff"))$("sk_diff").innerHTML=t("pctDiff");
@@ -482,8 +482,10 @@ renderRound1=function(){
  };
  window.scrollTo(0,y);
 };
+function isTestLedgerEntry(d){var hay=[d&&d.code,d&&d.ini,d&&d.name,d&&d.email].join(" ").toLowerCase();return /(^|[^a-z])(test|demo|testing)([^a-z]|$)|تجريب|اختبار/.test(hay)}
 renderLedger=function(){
  cleanLedgerCountries(D);
+ D=D.filter(function(d){return !isTestLedgerEntry(d)}); /* إخفاء القيود التجريبية المعرّفة صراحة فقط */
  $("lhead").innerHTML="<tr>"+t("cols").map(function(c){return"<th>"+c+"</th>"}).join("")+"</tr>";
  $("lbody").innerHTML=D.map(function(d){var co=(C[d.c]&&C[d.c][lang])||"—";return'<tr><td class="l">'+esc(d.code)+'</td><td class="l">'+esc(d.ini)+"</td><td>"+esc(co)+"</td><td>"+money(d.amt)+"</td><td>"+badge(d.st)+"</td></tr>"}).join("");
 };
@@ -1061,7 +1063,7 @@ function drawCmAdminRows(){
 
 var _stsave0=$("stsave").onclick;
 $("stsave").onclick=function(){
- if($("st_r1tot"))SET.r1tot=$("st_r1tot").value===""?36266540:Math.max(0,Math.round(+$("st_r1tot").value||0));
+ if($("st_r1tot")){var rv=Math.round(+$("st_r1tot").value||0);SET.r1tot=rv>0?rv:36266540}
  if(_stsave0)_stsave0.apply(this,arguments);
 };
 
