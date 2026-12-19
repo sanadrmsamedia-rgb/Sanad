@@ -333,7 +333,11 @@ async function drawCard(kind,d){
  /* logos: Sanad left, RMSA right (as in the approved previews) */
  if(sanad){
   var sw=kind==="friday"?330:560,sh=sw*sanad.height/sanad.width;
-  x.drawImage(sanad,90,(kind==="friday"?70:42+(headerH-sh)/2),sw,sh);
+  /* header logo is violet; recolor to white so it shows on the violet header */
+  var lc=document.createElement("canvas");lc.width=sanad.width;lc.height=sanad.height;
+  var lx=lc.getContext("2d");lx.drawImage(sanad,0,0);
+  lx.globalCompositeOperation="source-in";lx.fillStyle="#fff";lx.fillRect(0,0,lc.width,lc.height);
+  x.drawImage(lc,90,(kind==="friday"?70:42+(headerH-sh)/2),sw,sh);
  }
  if(rmsa){
   var rd=kind==="friday"?112:172,rcx=W-90-rd/2,rcy=kind==="friday"?70+rd/2:42+headerH/2;
