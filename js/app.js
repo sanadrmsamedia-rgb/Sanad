@@ -21,9 +21,9 @@ var CONFIG={
 };
 if(CONFIG.API_URL)D=[];/* لا بيانات تجريبية في وضع الإنتاج */
 /* ============================================================================ */
-Object.assign(TX.en,{signin:"Sign in",ad:"Before you donate",tabs:["Sign in","Create account","Guest"],pw:"Password",btnin:"Sign in",btnup:"Create account",btng:"Continue as guest",gn:"No account needed. Keep your donation code so you can track your donation later.",ae0:"Check your email and password.",ae1:"Enter your name and email. The password needs at least 8 characters.",ae2:"This email already has an account. Sign in instead.",net:"Could not complete the request. Please check your code and details, or try again using another browser (such as Chrome or Safari).",so:"Sign out",mh:"My donations",mt:"Hello, {n}. Verified total: {s}. Donations: {c}.",none:"No donations yet.",view:"View impact",close:"Close",
+Object.assign(TX.en,{signin:"Sign in",ad:"Before you donate",tabs:["Sign in","Create account","Guest"],pw:"Password",btnin:"Sign in",btnup:"Create account",btng:"Continue as guest",gn:"No account needed. Keep your donation code so you can track your donation later.",bademail:"The email is written incorrectly, please check it.",ae0:"Check your email and password.",ae1:"Enter your name and email. The password needs at least 8 characters.",ae2:"This email already has an account. Sign in instead.",net:"Could not complete the request. Please check your code and details, or try again using another browser (such as Chrome or Safari).",so:"Sign out",mh:"My donations",mt:"Hello, {n}. Verified total: {s}. Donations: {c}.",none:"No donations yet.",view:"View impact",close:"Close",
 ch:"Impact in numbers",cn:"Tap or hover over a chart to see the figures.",ctabs:["Progress","Over time","By country"],raised2:"Raised",left:"Still needed",total:"Total",tipdef:"Select a part of the chart to see its figure."});
-Object.assign(TX.ar,{signin:"تسجيل الدخول",ad:"قبل أن تتبرع",tabs:["دخول","إنشاء حساب","زائر"],pw:"كلمة المرور",btnin:"تسجيل الدخول",btnup:"إنشاء حساب",btng:"المتابعة كزائر",gn:"لا تحتاج إلى حساب. احتفظ برمز تبرعك لتتابعه لاحقاً.",ae0:"تحقق من البريد الإلكتروني وكلمة المرور.",ae1:"أدخل اسمك وبريدك الإلكتروني. كلمة المرور 8 أحرف على الأقل.",ae2:"هذا البريد لديه حساب بالفعل. سجّل الدخول.",net:"لم تكتمل العملية. تأكد من إدخال الكود والبيانات بشكل صحيح، أو حاول مرة أخرى من متصفح آخر (مثل Chrome أو Safari).",so:"تسجيل الخروج",mh:"تبرعاتي",mt:"مرحباً {n}. المجموع الموثّق: {s}. عدد التبرعات: {c}.",none:"لا توجد تبرعات بعد.",view:"عرض الأثر",close:"إغلاق",
+Object.assign(TX.ar,{signin:"تسجيل الدخول",ad:"قبل أن تتبرع",tabs:["دخول","إنشاء حساب","زائر"],pw:"كلمة المرور",btnin:"تسجيل الدخول",btnup:"إنشاء حساب",btng:"المتابعة كزائر",gn:"لا تحتاج إلى حساب. احتفظ برمز تبرعك لتتابعه لاحقاً.",bademail:"الإيميل مكتوب غلط، راجعو",ae0:"تحقق من البريد الإلكتروني وكلمة المرور.",ae1:"أدخل اسمك وبريدك الإلكتروني. كلمة المرور 8 أحرف على الأقل.",ae2:"هذا البريد لديه حساب بالفعل. سجّل الدخول.",net:"لم تكتمل العملية. تأكد من إدخال الكود والبيانات بشكل صحيح، أو حاول مرة أخرى من متصفح آخر (مثل Chrome أو Safari).",so:"تسجيل الخروج",mh:"تبرعاتي",mt:"مرحباً {n}. المجموع الموثّق: {s}. عدد التبرعات: {c}.",none:"لا توجد تبرعات بعد.",view:"عرض الأثر",close:"إغلاق",
 ch:"الأثر بالأرقام",cn:"المس الرسم أو مرّر المؤشر فوقه لترى الأرقام.",ctabs:["التقدم","عبر الزمن","حسب الدولة"],raised2:"تم جمعه",left:"المتبقي",total:"المجموع",tipdef:"اختر جزءاً من الرسم لترى رقمه."});
 var STU=0,STU_LEFT=0,user=null,guest=false,pend=null,ctab=0,COL=["#df5e89","#67439f","#f2a1bd","#a98bdc","#8a6bb8"],
 M=[0,0,0,0,0,0],
@@ -109,6 +109,7 @@ function setTab(i){["p0","p1","p2","p3","p4","p5"].forEach(function(p,j){$(p).cl
 function openAuth(cb){pend=cb;$("atabs").innerHTML=t("tabs").map(function(n,i){return'<button class="chip" type="button" data-t="'+i+'" aria-pressed="false">'+n+"</button>"}).join("");
  var b=$("atabs").querySelectorAll("button");for(var k=0;k<b.length;k++)b[k].onclick=function(){setTab(+this.getAttribute("data-t"))};setTab(0);$("auth").showModal()}
 function authed(u){user=u;guest=false;lsSet("sanad-user",u);$("auth").close();renderAuth();var f=pend;pend=null;if(f)f()}
+function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)&&e.indexOf("..")<0}
 function aerr(id,k){$(id).textContent=t(k);$(id).classList.remove("hide")}
 function renderAuth(){$("acct").textContent=user?user.name.split(" ")[0]:t("signin");$("mine").classList.toggle("hide",!user);if(!user&&tabNow=="mine")goTab("home");renderNav();
  if(!user)return;
@@ -117,8 +118,8 @@ function renderAuth(){$("acct").textContent=user?user.name.split(" ")[0]:t("sign
   $("mh").textContent=t("mh");$("mt").textContent=fill(t("mt"),{n:user.name.split(" ")[0],s:money(s),c:rows.length});
   $("mlist").innerHTML=rows.length?rows.map(function(x){return'<div class="tier"><b style="direction:ltr;min-width:7em">'+esc(x.code)+"</b><span>"+money(x.amt)+" "+badge(x.st)+'</span><button class="btn alt sm" data-c="'+esc(x.code)+'" type="button">'+t("view")+"</button></div>"}).join(""):'<p class="note">'+t("none")+"</p>";
   var b=$("mlist").querySelectorAll("button");for(var k=0;k<b.length;k++)b[k].onclick=function(){var c=this.getAttribute("data-c");$("q").value=c;show(c);goTab("track")}})}
-$("bin").onclick=function(){api("login",{email:$("li_e").value.trim().toLowerCase(),pw:$("li_p").value}).then(function(r){r.ok?authed(r.user):aerr("ae0x","ae0")},function(){aerr("ae0x","net")})};
-$("bup").onclick=function(){var n=$("su_n").value.trim(),e=$("su_e").value.trim().toLowerCase(),p=$("su_p").value;if(!n||e.indexOf("@")<1||p.length<8){aerr("ae1x","ae1");return}
+$("bin").onclick=function(){if(!validEmail($("li_e").value.trim())){aerr("ae0x","bademail");return}api("login",{email:$("li_e").value.trim().toLowerCase(),pw:$("li_p").value}).then(function(r){r.ok?authed(r.user):aerr("ae0x","ae0")},function(){aerr("ae0x","net")})};
+$("bup").onclick=function(){var n=$("su_n").value.trim(),e=$("su_e").value.trim().toLowerCase(),p=$("su_p").value;if(!validEmail(e)){aerr("ae1x","bademail");return}if(!n||p.length<8){aerr("ae1x","ae1");return}
  api("register",{name:n,email:e,country:$("su_c").value.trim(),pw:p}).then(function(r){r.ok?authed(r.user):aerr("ae1x",r.err=="exists"?"ae2":"ae1")},function(){aerr("ae1x","net")})};
 $("bg").onclick=function(){guest=true;$("auth").close();var f=pend;pend=null;if(f)f()};
 $("ax").onclick=function(){pend=null;$("auth").close()};
@@ -133,7 +134,8 @@ Object.assign(TX.en,{badcode:"There is an issue with the donation code or detail
 $("n3").onclick=function(){
  var btn=this;if(btn.disabled)return;
  var rc=$("rcode").value.trim().toUpperCase(),a=+$("ra").value,n=$("nm").value.trim(),e=$("em").value.trim(),x=$("tx").value.trim();
- if(!rc||!(a>=1)||!n||e.indexOf("@")<1){$("e3").textContent=t("e3");$("e3").classList.remove("hide");return}
+ if(!validEmail(e)||($("gift_em").value.trim()&&!validEmail($("gift_em").value.trim()))){$("e3").textContent=t("bademail");$("e3").classList.remove("hide");return}
+  if(!rc||!(a>=1)||!n){$("e3").textContent=t("e3");$("e3").classList.remove("hide");return}
  $("e3").classList.add("hide");
  var ini=n.split(/\s+/).map(function(w){return w.charAt(0).toUpperCase()+"."}).join("").slice(0,6);
  var cv=$("co").value.trim()||"-";C[cv]=C[cv]||{en:cv,ar:cv};
@@ -198,7 +200,8 @@ function pick(){$("gform").classList.remove("hide");$("gdone").classList.add("hi
  if(user){if(!$("gn_n").value)$("gn_n").value=user.name;if(!$("gn_e").value)$("gn_e").value=user.email;if(!$("gn_c").value)$("gn_c").value=user.country||""}
  $("gform").scrollIntoView({block:"nearest"})}
 function startPledge(){var n=$("gn_n").value.trim(),e=$("gn_e").value.trim().toLowerCase();
- if(!n||e.indexOf("@")<1){$("gerr").textContent=t("gerr");$("gerr").classList.remove("hide");return}
+ if(!validEmail(e)){$("gerr").textContent=t("bademail");$("gerr").classList.remove("hide");return}
+  if(!n){$("gerr").textContent=t("gerr");$("gerr").classList.remove("hide");return}
  $("gerr").classList.add("hide");
  var p={code:"PLG-"+(Math.random().toString(36)+"000000").slice(2,8).toUpperCase(),name:n,email:e,country:$("gn_c").value.trim(),plan:gf==0?"Monthly":"Yearly",amount:gamt(),ann:$("gn_a").checked};
  var fin=function(){$("gform").classList.add("hide");$("gdone").classList.remove("hide");$("gthx").textContent=fill(t("gthx"),{n:n.split(/\s+/)[0],c:p.code});$("gaft").textContent=fill(t("gaft"),{w:t("gw")[gf]});$("gup").setAttribute("data-c",p.code);$("gup").setAttribute("data-a",p.amount)};
@@ -490,10 +493,10 @@ function showPanel(id){["p0","p1","p2","p3","p4","p5"].forEach(function(p){$(p).
 if(CONFIG.API_URL&&!CONFIG.GOOGLE_CLIENT_ID){$("bgl").classList.add("hide");$("gor").classList.add("hide")}
 function loadGIS(cb){if(window.google&&google.accounts&&google.accounts.id)return cb();var sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onload=cb;document.head.appendChild(sc)}
 $("bgl").onclick=function(){if(CONFIG.API_URL&&CONFIG.GOOGLE_CLIENT_ID){showPanel("p5");loadGIS(function(){google.accounts.id.initialize({client_id:CONFIG.GOOGLE_CLIENT_ID,callback:function(r){api("googleLogin",{credential:r.credential}).then(function(x){x.ok?authed(x.user):aerr("aegx2","net")},function(){aerr("aegx2","net")})}});google.accounts.id.renderButton($("gbtnbox"),{theme:"outline",size:"large",width:280})});return}showPanel("p3")};
-$("bgo2").onclick=function(){var e=$("gg_e").value.trim().toLowerCase(),n=$("gg_n").value.trim();if(e.indexOf("@")<1){aerr("aegx","ae1");return}authed({name:n||e.split("@")[0],email:e,country:"",token:"demo"})};
+$("bgo2").onclick=function(){var e=$("gg_e").value.trim().toLowerCase(),n=$("gg_n").value.trim();if(!validEmail(e)){aerr("aegx","bademail");return}authed({name:n||e.split("@")[0],email:e,country:"",token:"demo"})};
 var bupO=$("bup").onclick;
 $("bup").onclick=function(){var n=$("su_n").value.trim(),e=$("su_e").value.trim().toLowerCase(),p=$("su_p").value;
- if(!n||e.indexOf("@")<1||p.length<8){aerr("ae1x","ae1");return}
+ if(!validEmail(e)){aerr("ae1x","bademail");return}if(!n||p.length<8){aerr("ae1x","ae1");return}
  $("vmail").textContent=e;$("vc").value="";$("aevx").classList.add("hide");
  if(!CONFIG.API_URL){vcode=String(Math.floor(100000+Math.random()*900000));$("vdemo").textContent=vcode;$("vdemobox").classList.remove("hide");showPanel("p4");return}
  $("vdemobox").classList.add("hide");
@@ -583,7 +586,7 @@ function saveSet(s,showOk){cApi("saveSettings",{key:adkey,settings:s}).then(func
 $("tx_k").onchange=function(){$("tx_ar").value=TX.ar[this.value];$("tx_en").value=TX.en[this.value]};
 $("stsave").onclick=function(){$("stok").classList.add("hide");
  var s=Object.assign({},SET,{email:$("st_em").value.trim(),phone:$("st_wa").value.trim(),one:$("st_one").value,mon:$("st_mon").value,yr:$("st_yr").value,goal:$("st_goal").value,ext:$("st_ext").value===""?0:Math.max(0,Math.round(+$("st_ext").value||0)),paid:$("st_paid").value,wait:$("st_wait").value});
- if(s.email.indexOf("@")<1||!nums(s.one)||!nums(s.mon)||!nums(s.yr)){aerr("sterr","stbad");return}$("sterr").classList.add("hide");saveSet(s,true)};
+ if(!validEmail(s.email)){aerr("sterr","bademail");return}if(!nums(s.one)||!nums(s.mon)||!nums(s.yr)){aerr("sterr","stbad");return}$("sterr").classList.add("hide");saveSet(s,true)};
 $("txsave").onclick=function(){var k=$("tx_k").value,tx=Object.assign({},SET.texts||{});tx[k]={ar:$("tx_ar").value.trim(),en:$("tx_en").value.trim()};saveSet(Object.assign({},SET,{texts:tx}),true)};
 $("txreset").onclick=function(){var tx=Object.assign({},SET.texts||{});delete tx[$("tx_k").value];saveSet(Object.assign({},SET,{texts:tx}),true)};
 function renderFaqAdmin(){var L=SET.faq&&SET.faq.length?SET.faq:defFaq();

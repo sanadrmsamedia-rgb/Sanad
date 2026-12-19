@@ -194,7 +194,7 @@ $("so").onclick=function(){lsSet("sanad-guest",false);if(_so0)_so0.apply(this,ar
  $("fp_send").onclick=function(){
   var e=$("fp_e").value.trim().toLowerCase();
   $("fp_err").classList.add("hide");$("fp_ok").classList.add("hide");
-  if(e.indexOf("@")<1){$("fp_err").textContent=t("ae0");$("fp_err").classList.remove("hide");return}
+  if(!validEmail(e)){$("fp_err").textContent=t("bademail");$("fp_err").classList.remove("hide");return}
   var waMsg=(lang=="ar"?"مرحباً فريق سند، أرغب في إعادة تعيين كلمة المرور لحسابي: ":"Hello Sanad team, please reset the password for my account: ")+e;
   $("fp_wa").href="https://wa.me/"+CONFIG.PHONE.replace(/\D/g,"")+"?text="+encodeURIComponent(waMsg);
   if(!CONFIG.API_URL){
