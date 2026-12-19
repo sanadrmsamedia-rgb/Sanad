@@ -109,7 +109,92 @@ function setTab(i){["p0","p1","p2","p3","p4","p5"].forEach(function(p,j){$(p).cl
 function openAuth(cb){pend=cb;$("atabs").innerHTML=t("tabs").map(function(n,i){return'<button class="chip" type="button" data-t="'+i+'" aria-pressed="false">'+n+"</button>"}).join("");
  var b=$("atabs").querySelectorAll("button");for(var k=0;k<b.length;k++)b[k].onclick=function(){setTab(+this.getAttribute("data-t"))};setTab(0);$("auth").showModal()}
 function authed(u){user=u;guest=false;lsSet("sanad-user",u);$("auth").close();renderAuth();var f=pend;pend=null;if(f)f()}
-function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)&&e.indexOf("..")<0}
+/* ===== تنبيه الإيميل الغلط: @ ونقطة قبل com وأخطاء النطاقات الشائعة ===== */
+var EMAIL_TYPO_BASE={gmial:"gmail",gamil:"gmail",gmal:"gmail",gmai:"gmail",gmaill:"gmail",gmaik:"gmail",gnail:"gmail",gmeil:"gmail",gmaol:"gmail",googlemial:"googlemail",yaho:"yahoo",yahooo:"yahoo",yahho:"yahoo",yaoo:"yahoo",hotmial:"hotmail",hotmal:"hotmail",hotmaill:"hotmail",hotmai:"hotmail",hotnail:"hotmail",outlok:"outlook",outloook:"outlook",oulook:"outlook",icoud:"icloud",icluod:"icloud",protonmial:"protonmail"};
+var EMAIL_PROVIDER={gmail:"gmail.com",googlemail:"googlemail.com",icloud:"icloud.com",protonmail:"protonmail.com",yahoo:"yahoo.com",hotmail:"hotmail.com",outlook:"outlook.com",live:"live.com",msn:"msn.com",aol:"aol.com"};
+var EMAIL_TYPO_TLD={con:"com",cmo:"com",ocm:"com",comm:"com",coom:"com",comn:"com",vom:"com",xom:"com",cim:"com",clm:"com",ogr:"org",orgg:"org",nett:"net",eddu:"edu",infoo:"info"};
+function emailSuggestion(e){
+ e=(e||"").trim().toLowerCase();
+ if(!e)return "";
+ var at=e.lastIndexOf("@");
+ if(at<0){ /* من غير @: rafaagmail.com أو rafaagmailcom */
+  var m=e.match(/^(.+?)(gmail|googlemail|yahoo|hotmail|outlook|icloud|live|msn|aol|protonmail|gmial|gamil|hotmial|outlok)[.,]?(com|con|cmo|ocm|comm)$/);
+  if(m)return m[1]+"@"+(EMAIL_PROVIDER[EMAIL_TYPO_BASE[m[2]]||m[2]]||"gmail.com");
+  return "";
+ }
+ var local=e.slice(0,at),rawDomain=e.slice(at+1),domain=rawDomain.replace(/,/g,".");
+ if(rawDomain.indexOf(",")>=0&&domain.indexOf(".")>0)return local+"@"+domain; /* gmail,com */
+ if(!local||!domain)return "";
+ if(domain.indexOf(".")<0){ /* من غير نقطة: gmailcom */
+  if(EMAIL_PROVIDER[domain]||EMAIL_PROVIDER[EMAIL_TYPO_BASE[domain]])return local+"@"+EMAIL_PROVIDER[EMAIL_TYPO_BASE[domain]||domain];
+  var m2=domain.match(/^(.+?)(com|con|cmo|ocm|comm|org|net)$/);
+  if(m2&&(EMAIL_PROVIDER[m2[1]]||EMAIL_PROVIDER[EMAIL_TYPO_BASE[m2[1]]]))return local+"@"+EMAIL_PROVIDER[EMAIL_TYPO_BASE[m2[1]]||m2[1]];
+  if(m2&&EMAIL_TYPO_TLD[m2[2]])return local+"@"+m2[1]+"."+EMAIL_TYPO_TLD[m2[2]];
+  return "";
+ }
+ var parts=domain.split("."),tld=parts[parts.length-1],base=parts.slice(0,-1).join(".");
+ var fixedBase=EMAIL_TYPO_BASE[base]||base;
+ /* gmail.com.con ونحوها */
+ if(EMAIL_PROVIDER[base]&&domain!==EMAIL_PROVIDER[base])return local+"@"+EMAIL_PROVIDER[base];
+ /* مزوّد معروف بنهاية غلط: gmail.con / gmail.co / yahoo.cmo */
+ if(EMAIL_PROVIDER[fixedBase]){
+  var okDomain=(domain===EMAIL_PROVIDER[fixedBase])||/^(yahoo|hotmail|outlook|live)\.co\.(uk|jp|in|nz|za)$/.test(domain)||/^(yahoo|hotmail|outlook)\.com\.(au|br|mx|ar|eg|sa|kw|qa|ae)$/.test(domain);
+  if(!okDomain)return local+"@"+EMAIL_PROVIDER[fixedBase];
+  return "";
+ }
+ if(fixedBase!==base)return local+"@"+fixedBase+"."+(EMAIL_TYPO_TLD[tld]||tld);
+ /* أي نطاق بنهاية غلط: company.con / company.cmo */
+ if(EMAIL_TYPO_TLD[tld])return local+"@"+base+"."+EMAIL_TYPO_TLD[tld];
+ return "";
+}
+function validEmail(e){
+ e=(e||"").trim();
+ if(e.indexOf("@")<1||e.indexOf("@")!==e.lastIndexOf("@"))return false; /* @ مطلوبة مرة واحدة */
+ var local=e.slice(0,e.indexOf("@")),domain=e.slice(e.indexOf("@")+1);
+ if(domain.indexOf(".")<1)return false; /* نقطة قبل com مطلوبة: gmail.com لا gmailcom */
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))return false;
+ if(e.indexOf("..")>=0||local.charAt(0)==="."||local.slice(-1)==="."||domain.charAt(0)==="."||domain.slice(-1)==="."||domain.indexOf("_")>=0)return false;
+ if(emailSuggestion(e))return false; /* gmail.con / gmial.com إلخ */
+ return true;
+}
+function emailWarnText(e){
+ e=(e||"").trim();
+ var msg=t("bademail"),sug=emailSuggestion(e);
+ if(e&&e.indexOf("@")<0)msg+=(lang==="ar"?" — لازم يكون فيه @":" — it must contain @");
+ else if(e&&e.slice(e.indexOf("@")+1).indexOf(".")<0)msg+=(lang==="ar"?" — لازم نقطة قبل com":" — it needs a dot before com");
+ if(sug&&sug!==e.toLowerCase())msg+=(lang==="ar"?"، قصدك ":" Did you mean ")+sug+(lang==="ar"?"؟":"?");
+ return msg;
+}
+function bindEmailWarn(inp){
+ if(!inp||inp.dataset.emailWarnBound)return;
+ inp.dataset.emailWarnBound="1";
+ var warn=document.createElement("div");
+ warn.className="err hide email-warn";warn.setAttribute("role","alert");warn.setAttribute("aria-live","polite");
+ inp.insertAdjacentElement("afterend",warn);
+ function check(live){
+  var v=inp.value.trim();
+  if(!v){warn.classList.add("hide");inp.removeAttribute("aria-invalid");inp.style.borderColor="";return}
+  var afterAt=v.indexOf("@")>=0?v.slice(v.indexOf("@")+1):"";
+  var complete=!!emailSuggestion(v)||(v.indexOf("@")>0&&/\.[^\s@]{2,}$/.test(afterAt));
+  if(!validEmail(v)&&(!live||complete||!warn.classList.contains("hide"))){
+   warn.textContent=emailWarnText(v);warn.classList.remove("hide");
+   inp.setAttribute("aria-invalid","true");inp.style.borderColor="#c0392b";
+  }else if(validEmail(v)){
+   warn.classList.add("hide");inp.removeAttribute("aria-invalid");inp.style.borderColor="";
+  }
+ }
+ inp._emailRecheck=function(){if(!warn.classList.contains("hide"))check(false)};
+ inp.addEventListener("blur",function(){check(false)});
+ inp.addEventListener("change",function(){check(false)});
+ inp.addEventListener("input",function(){check(true)});
+}
+function bindAllEmailWarn(){
+ var list=document.querySelectorAll('input[type="email"]');
+ for(var i=0;i<list.length;i++)bindEmailWarn(list[i]);
+}
+bindAllEmailWarn();
+if(window.MutationObserver&&document.body)new MutationObserver(function(){bindAllEmailWarn()}).observe(document.body,{childList:true,subtree:true});
+if($("lang"))$("lang").addEventListener("click",function(){setTimeout(function(){var list=document.querySelectorAll('input[type="email"]');for(var i=0;i<list.length;i++)if(list[i]._emailRecheck)list[i]._emailRecheck()},0)});
 function aerr(id,k){$(id).textContent=t(k);$(id).classList.remove("hide")}
 function renderAuth(){$("acct").textContent=user?user.name.split(" ")[0]:t("signin");$("mine").classList.toggle("hide",!user);if(!user&&tabNow=="mine")goTab("home");renderNav();
  if(!user)return;
