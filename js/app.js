@@ -30,6 +30,40 @@ M=[0,0,0,0,0,0],
 CT=[];
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(x){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}}
+
+/* ===== أرقام الرئيسية: آخر قيمة محفوظة تظهر فوراً، والتحديث في الخلفية بلا قلتش =====
+   لقطة واحدة متماسكة (إحصائيات + إعدادات الأدمن) في localStorage؛ لا أرقام تجريبية. */
+var HOME_CACHE_KEY="sanad-home-stats-v1",HOME_FROM_CACHE=false,STATS_ARRIVED=false,HOME_R1TOT=null,HOME_CACHED_SET=null,HOME_PUBLISH_TIMER=null;
+function homeNum(v){var n=Number(v);return isFinite(n)&&n>=0?n:null}
+function saveHomeCache(){
+ if(!STATS_READY||!A[0]||!(A[0].goal>0))return;
+ var s=(typeof SET!=="undefined"&&SET)||{};
+ var snap={v:1,ts:Date.now(),
+  areas:A.map(function(x){return{got:Math.max(0,+x.got||0),goal:Math.max(0,+x.goal||0)}}),
+  base:BASE_GOT,ext:EXT_GOT,stu:STU,stuLeft:STU_LEFT,
+  months:M,countries:CT,
+  set:{goal:s.goal,ext:s.ext,paid:s.paid,wait:s.wait,r1tot:(s.r1tot!==undefined&&s.r1tot!=="")?s.r1tot:HOME_R1TOT}};
+ lsSet(HOME_CACHE_KEY,snap);
+}
+function publishHomeTotals(save){
+ STATS_READY=true;
+ if(HOME_PUBLISH_TIMER){clearTimeout(HOME_PUBLISH_TIMER);HOME_PUBLISH_TIMER=null}
+ if(save)saveHomeCache();
+ apply();
+}
+(function restoreHomeCache(){
+ var c=lsGet(HOME_CACHE_KEY);
+ if(!c||c.v!==1||!Array.isArray(c.areas)||!c.areas.length)return;
+ var areas=c.areas.map(function(x){return{got:homeNum(x&&x.got),goal:homeNum(x&&x.goal)}});
+ if(areas.some(function(x){return x.got===null||x.goal===null})||!(areas[0].goal>0))return;
+ A=areas;BASE_GOT=homeNum(c.base)||0;EXT_GOT=homeNum(c.ext)||0;
+ STU=homeNum(c.stu)||0;STU_LEFT=homeNum(c.stuLeft)||0;
+ if(Array.isArray(c.months)&&c.months.length)M=c.months;
+ if(Array.isArray(c.countries))CT=c.countries;
+ HOME_CACHED_SET=(c.set&&typeof c.set==="object")?c.set:null;
+ if(HOME_CACHED_SET)HOME_R1TOT=homeNum(HOME_CACHED_SET.r1tot);
+ HOME_FROM_CACHE=true;STATS_READY=true; /* عرض فوري بآخر قيمة؛ الخلفية تحدّث لاحقاً */
+})();
 function hash(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
 function ensC(r){r.forEach(function(x){C[x.c]=C[x.c]||{en:x.c,ar:x.c}})}
 /* demo backend: accounts live in this browser only */
@@ -131,7 +165,20 @@ show=function(c){if(!CONFIG.API_URL)return showO(c);c=c.trim().toUpperCase();
 var apO=apply;apply=function(){apO();renderCharts();renderAuth()};
 user=lsGet("sanad-user");
 if(!CONFIG.API_URL)(lsGet("sanad-don")||[]).forEach(function(x){ensC([x]);D.push(x)});
-else api("stats").then(function(r){if(!r.ok)return;var sx=Number(r.external||0);if(SET.ext===undefined&&r.external!==undefined)EXT_GOT=sx;r.areas.forEach(function(a,i){if(i===0){BASE_GOT=Math.max(0,a.got-sx);A[0].got=BASE_GOT+EXT_GOT}else A[i].got=a.got;A[i].goal=a.goal});M=r.months||M;CT=r.countries||[];D=r.ledger||[];ensC(D);STU=r.students;STU_LEFT=r.studentsLeft||0;STATS_READY=true;apply()});
+else api("stats").then(function(r){if(!r||!r.ok||!Array.isArray(r.areas)||!r.areas.length)return;
+ var keepGoal=A[0]?A[0].goal:0,keepStu=STU,keepStuLeft=STU_LEFT;
+ var sx=Number(r.external||0);if(SET.ext===undefined&&r.external!==undefined)EXT_GOT=sx;
+ r.areas.forEach(function(a,i){if(!A[i])A[i]={got:0,goal:0};if(i===0){BASE_GOT=Math.max(0,(+a.got||0)-sx);A[0].got=BASE_GOT+EXT_GOT}else A[i].got=+a.got||0;A[i].goal=+a.goal||0});
+ M=r.months||M;CT=r.countries||[];D=r.ledger||[];ensC(D);STU=+r.students||0;STU_LEFT=+r.studentsLeft||0;
+ /* إعدادات الأدمن هي المرجع للهدف/الطلاب: لا تُستبدل بقيم الإحصائيات أياً كان ترتيب الوصول */
+ if(SETTINGS_READY){if(+SET.goal>0)A[0].goal=+SET.goal;if(SET.paid!==undefined&&SET.paid!=="")STU=+SET.paid;if(SET.wait!==undefined&&SET.wait!=="")STU_LEFT=+SET.wait}
+ else if(HOME_FROM_CACHE){if(keepGoal>0)A[0].goal=keepGoal;STU=keepStu;STU_LEFT=keepStuLeft}
+ STATS_ARRIVED=true;
+ if(SETTINGS_READY)publishHomeTotals(true);
+ else if(HOME_FROM_CACHE)publishHomeTotals(false); /* لا نحفظ لقطة ناقصة فوق لقطة الأدمن */
+ else{apply(); /* تبقى «…» حتى تصل الإعدادات، فلا تظهر مجموعة ثم تتبدل */
+  HOME_PUBLISH_TIMER=setTimeout(function(){if(!STATS_READY)publishHomeTotals(false)},3500)}
+});
 /* regular giving */
 Object.assign(TX.en,{gh:"Give regularly",gnn:"Pledge a monthly or yearly gift. Bank apps can’t charge you automatically, so we email a reminder with your code and the transfer details each time. You transfer, then upload the receipt.",gfreq:["Monthly","Yearly"],gper:["per month","per year"],
 gperk:["Monthly impact update by email","Monthly update and a quarterly spending report","Everything above, plus your name on the supporters list if you agree","Everything above, plus an invitation to our yearly announcement of results"],
@@ -512,7 +559,7 @@ stem:"البريد الإلكتروني للتواصل",stwa:"رقم الوات�
 stbad:"راجع القيم: كل قائمة تحتاج 4 أرقام بالضبط، كل رقم 1,000 أو أكثر، ويجب أن يكون البريد صحيحاً.",stok:"تم الحفظ. يستخدم الموقع هذه الإعدادات الآن.",
 fqh2:"تعديل الأسئلة والأجوبة الشائعة",fqqa:"السؤال بالعربية",fqaa:"الجواب بالعربية",fqqe:"السؤال بالإنجليزية",fqae:"الجواب بالإنجليزية",fqadd:"إضافة سؤال",fqreset:"استعادة الأسئلة الأصلية",fqbad:"أضف سؤالاً وجواباً، بلغة واحدة على الأقل.",
 txh:"تعديل نصوص الصفحات",txk:"أي نص",txar:"النص بالعربية",txen:"النص بالإنجليزية",txsave:"حفظ النص",txreset:"استعادة الأصل"});
-var SET={},stFilled=false,TKEYS=["h1","lead","dn","gnn","nedn","stn","r1n"],TXD={en:{},ar:{}};
+var SET=HOME_CACHED_SET?Object.assign({},HOME_CACHED_SET):{},stFilled=false,TKEYS=["h1","lead","dn","gnn","nedn","stn","r1n"],TXD={en:{},ar:{}};
 TKEYS.forEach(function(k){TXD.en[k]=TX.en[k];TXD.ar[k]=TX.ar[k]});
 var TLAB={en:{h1:"Headline on the home page",lead:"Intro under the headline",dn:"Note at the top of the Donate tab",gnn:"Intro of Give regularly",nedn:"Note under Urgent needs",stn:"Note under the students numbers",r1n:"Note under First round at a glance"},
  ar:{h1:"عنوان الصفحة الرئيسية",lead:"التعريف تحت العنوان",dn:"ملاحظة أعلى تبويب التبرع",gnn:"تعريف قسم التبرع بانتظام",nedn:"ملاحظة تحت الاحتياجات العاجلة",stn:"ملاحظة تحت أرقام الطلاب",r1n:"ملاحظة تحت الدورة الأولى في أرقام"}};
@@ -522,9 +569,9 @@ function applySettings(s){var emOld=CONFIG.EMAIL;SET=s||{};
  ["en","ar"].forEach(function(l){TX[l].abroad=TX[l].abroad.split(emOld).join(CONFIG.EMAIL)});
  var one=nums(SET.one),mon=nums(SET.mon),yr=nums(SET.yr);
  if(one){TIERS=one;if(TIERS.indexOf(cur.amt)<0)cur.amt=TIERS[1]}if(mon)GP[0]=mon;if(yr)GP[1]=yr;
- SETTINGS_READY=true;if(+SET.goal>0)A[0].goal=+SET.goal;if(SET.ext!==undefined&&SET.ext!==""&&+SET.ext>=0){EXT_GOT=Math.round(+SET.ext);if(STATS_READY)A[0].got=BASE_GOT+EXT_GOT}if(SET.paid!==undefined&&SET.paid!=="")STU=+SET.paid;if(SET.wait!==undefined&&SET.wait!=="")STU_LEFT=+SET.wait;
+ SETTINGS_READY=true;if(+SET.goal>0)A[0].goal=+SET.goal;if(SET.ext!==undefined&&SET.ext!==""&&+SET.ext>=0){EXT_GOT=Math.round(+SET.ext);if(STATS_ARRIVED||HOME_FROM_CACHE)A[0].got=BASE_GOT+EXT_GOT}if(SET.paid!==undefined&&SET.paid!=="")STU=+SET.paid;if(SET.wait!==undefined&&SET.wait!=="")STU_LEFT=+SET.wait;if(SET.r1tot!==undefined&&SET.r1tot!=="")HOME_R1TOT=homeNum(SET.r1tot);
  TKEYS.forEach(function(k){["en","ar"].forEach(function(l){var o=SET.texts&&SET.texts[k]&&SET.texts[k][l];TX[l][k]=o||TXD[l][k]})});
- apply()}
+ if(STATS_ARRIVED&&!STATS_READY)publishHomeTotals(true);else{if(STATS_READY)saveHomeCache();apply()}}
 function pk(en,ar){return lang=="ar"?(ar||en||""):(en||ar||"")}
 function faqItems(){if(SET.faq&&SET.faq.length)return SET.faq.map(function(x){return lang=="ar"?[x.qa||x.qe,x.aa||x.ae]:[x.qe||x.qa,x.ae||x.aa]});return t("fq")}
 function defFaq(){return TX.ar.fq.map(function(q,i){return{qa:q[0],aa:q[1],qe:TX.en.fq[i][0],ae:TX.en.fq[i][1]}})}

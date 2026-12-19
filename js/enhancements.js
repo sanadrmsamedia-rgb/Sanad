@@ -376,7 +376,7 @@ function makeStepsHtml(){
  $("mob_cta_btn").onclick=function(){goTab("donate")};
 })();
 
-function getR1Total(){return SET&&SET.r1tot!==undefined&&SET.r1tot!==""?Math.max(0,+SET.r1tot||0):36266540}
+function getR1Total(){if(SET&&SET.r1tot!==undefined&&SET.r1tot!=="")return Math.max(0,+SET.r1tot||0);if(typeof HOME_R1TOT!=="undefined"&&HOME_R1TOT!==null)return HOME_R1TOT;return 36266540}
 function updateHomeCards(){
  var got=0,goal=0;A.forEach(function(x){got+=x.got;goal+=x.goal});
  if(!STATS_READY){if($("sk_alltime"))$("sk_alltime").innerHTML='<div><small>'+esc(t("alltime"))+'</small><strong aria-busy="true">…</strong></div>';if($("sk_fin_wrap"))$("sk_fin_wrap").innerHTML='<div class="fin-grid" aria-busy="true"><div><span>'+esc(t("cGoal"))+'</span><b>…</b></div><div><span>'+esc(t("cGot"))+'</span><b>…</b></div><div class="rem"><span>'+esc(t("cRem"))+'</span><b>…</b></div></div>';if($("home_csteps"))$("home_csteps").innerHTML=makeStepsHtml();if($("don_csteps"))$("don_csteps").innerHTML=makeStepsHtml();if($("mob_cta_txt"))$("mob_cta_txt").textContent=t("cta1");updateMobBar();return}
