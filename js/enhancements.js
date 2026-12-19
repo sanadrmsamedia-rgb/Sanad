@@ -534,7 +534,30 @@ function optImgUrl(u,w){
  if(u.indexOf("https://drive.google.com/thumbnail?")===0)return u.replace(/&sz=w\d+/,"")+"&sz=w"+(w||240);
  return u;
 }
-function getComMeta(){return(SET&&SET.comMeta)||{}}
+function getComMeta(){
+ var raw=SET&&SET.comMeta;
+ if(typeof raw==="string"){try{raw=JSON.parse(raw)}catch(x){raw=null}}
+ var server=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+ /* saveSettings may not round-trip nested comMeta through the sheet backend,
+    so a fresh reload can lose ord. Fall back to the last ord saved in this
+    browser (server values always win); heads render first regardless. */
+ var cached=lsGet("sanad-com-meta-v1");
+ if(cached&&typeof cached==="object"&&!Array.isArray(cached)){
+  var merged={};
+  Object.keys(server).forEach(function(k){merged[k]=Object.assign({},server[k])});
+  Object.keys(cached).forEach(function(k){
+   var co=cached[k]&&cached[k].ord;
+   if(co===undefined||co==="")return;
+   if(!merged[k])merged[k]={ord:co};
+   else if(merged[k].ord===undefined||merged[k].ord==="")merged[k].ord=co;
+  });
+  return merged;
+ }
+ return server;
+}
+function cacheComMeta(meta){lsSet("sanad-com-meta-v1",meta||{})}
+function posRank(m){var rk={pres:0,vp:1,fnd:2,sup:2,head:0,vhead:1,mem:2,rep:3};return rk[m._pos]!==undefined?rk[m._pos]:2}
+function comSort(a,b){return(a._tier-b._tier)||(posRank(a)-posRank(b))||(a._ord-b._ord)||(a._idx-b._idx)}
 
 function getNormalizedCommittee(){
  var raw=(CNT.committee||[]).map(function(m){return Object.assign({},m)});
@@ -580,6 +603,12 @@ function getNormalizedCommittee(){
    if(ov.ord!==undefined&&ov.ord!==""&&!isNaN(+ov.ord)){m._ord=+ov.ord;m._customOrd=true}
   }
   if(nm.indexOf("قبس غاندي")>=0){m.role="عضو اللجنة الإعلامية";m._comm="med";m._pos="mem"}
+  /* رؤساء لجان الدورة الثانية: أول قسمهم دائماً، مهما كان ord/comMeta المحفوظ أو غاب بعد إعادة التحميل */
+  if(+m.round===2){
+   if(nm.indexOf("محمد ادم")>=0){m._comm="fin_ext";m._pos="head";if(normAr(m.role).indexOf("رئيس")<0)m.role="رئيس لجنة الشؤون المالية والعلاقات الخارجية"}
+   else if(nm.indexOf("دعاء")>=0&&nm.indexOf("زبال")>=0){m._comm="scr";m._pos="head";if(normAr(m.role).indexOf("رئيس")<0)m.role="ممثلة الدفعة ٢٠ ورئيسة لجنة الحصر"}
+   else if(nm.indexOf("رافه عادل")>=0){m._comm="med";m._pos="head";if(normAr(m.role).indexOf("رئيس")<0)m.role="رئيس اللجنة الإعلامية"}
+  }
   m._idx=idx;
   var cl=classifyMember(m);
   m._tier=cl.tier;m._sub=cl.sub;m._comm=cl.comm;m._pos=cl.pos;
@@ -606,7 +635,7 @@ function classifyMember(m){
   return{tier:1,sub:1,comm:"lead",pos:"pres"};
  }
  var cOrder={fin_ext:1,fin:2,ext:3,scr:4,med:5}[comm]||6;
- if(pos==="head"||(rl.indexOf("رئيس")>=0&&rl.indexOf("نائب")<0))return{tier:2,sub:cOrder,comm:comm,pos:"head"};
+ if(pos==="head"||((rl.indexOf("رئيس")>=0||rl.indexOf("head")>=0)&&rl.indexOf("نائب")<0&&rl.indexOf("vice")<0))return{tier:2,sub:cOrder,comm:comm,pos:"head"};
  if(pos==="vhead"||rl.indexOf("نائب")>=0)return{tier:3,sub:cOrder*10+1,comm:comm,pos:"vhead"};
  if(pos==="rep"||rl.indexOf("ممثل")>=0)return{tier:3,sub:cOrder*10+3,comm:comm,pos:"rep"};
  return{tier:3,sub:cOrder*10+2,comm:comm,pos:"mem"};
@@ -637,19 +666,17 @@ renderCom=function(){
  var byR={};filtered.forEach(function(m){(byR[m.round]=byR[m.round]||[]).push(m)});
  var rs=Object.keys(byR).map(Number).sort(function(a,b){return b-a});
  $("comlist").innerHTML=rs.map(function(r){
-  var list=byR[r].slice().sort(function(a,b){return(a._ord-b._ord)||(a._idx-b._idx)});
+  var list=byR[r].slice().sort(comSort);
   var lead=list.filter(function(m){return m._tier===1});
-  var heads=list.filter(function(m){return m._tier===2});
-  heads.sort(function(a,b){var co={fin_ext:1,fin:2,ext:3,scr:4,med:5};return((co[a._comm]||6)-(co[b._comm]||6))||(a._ord-b._ord)});
-  var rest=list.filter(function(m){return m._tier===3});
+  /* الرئيس داخل قسم لجنته وأوله دائماً (tier/posRank قبل ord)، لا قسم منفصل */
+  var rest=list.filter(function(m){return m._tier>=2});
   var groups={},gOrder=["fin_ext","fin","ext","scr","med"];
   rest.forEach(function(m){(groups[m._comm]=groups[m._comm]||[]).push(m)});
   var bodyHtml="";
   if(lead.length)bodyHtml+='<div class="pyr-tier"><div class="pyr-title"><span>'+esc(t("tierLead"))+'</span></div><div class="mgrid top-lead">'+lead.map(renderMemCard).join("")+"</div></div>";
-  if(heads.length)bodyHtml+='<div class="pyr-tier"><div class="pyr-title"><span>'+esc(t("tierHeads"))+'</span></div><div class="mgrid heads-grid">'+heads.map(renderMemCard).join("")+"</div></div>";
   gOrder.forEach(function(cid){
    if(!groups[cid]||!groups[cid].length)return;
-   groups[cid].sort(function(a,b){var rk={head:0,vhead:1,mem:2,rep:3};return((rk[a._pos]??2)-(rk[b._pos]??2))||(a._ord-b._ord)||(a._idx-b._idx)});
+   groups[cid].sort(comSort);
    bodyHtml+='<div class="pyr-tier"><div class="pyr-title"><span>'+esc(commLabel(cid))+'</span><small>'+groups[cid].length+'</small></div><div class="mgrid">'+groups[cid].map(renderMemCard).join("")+"</div></div>";
   });
   var isOpen=q?true:(r===2?openRounds[2]!==false:!!openRounds[r]);
@@ -871,6 +898,7 @@ $("cmgo").onclick=function(){
   var meta=Object.assign({},getComMeta());
   meta[targetId]=Object.assign({},meta[targetId]||{},extra);
   var nextSet=Object.assign({},SET,{comMeta:meta});
+  cacheComMeta(meta);
   return cApi("saveSettings",{key:adkey,settings:nextSet}).then(function(){SET=nextSet});
  }
 
@@ -898,6 +926,7 @@ $("cmgo").onclick=function(){
      meta[newRow.id]=entry;
     }
     var nextSet=Object.assign({},SET,{comMeta:meta});
+    cacheComMeta(meta);
     return cApi("saveSettings",{key:adkey,settings:nextSet}).then(function(){SET=nextSet});
    }
   }).then(function(){btn.disabled=false;resetCmForm();loadContent()},function(){btn.disabled=false;resetCmForm();loadContent()});
@@ -908,6 +937,7 @@ function setDirectOrder(mid,val){
  var meta=Object.assign({},getComMeta());
  meta[mid]=Object.assign({},meta[mid]||{},{ord:val===""?"":+val});
  var nextSet=Object.assign({},SET,{comMeta:meta});
+ cacheComMeta(meta);
  SET=nextSet;renderCom();drawCmAdminRows();
  cApi("saveSettings",{key:adkey,settings:nextSet});
 }
@@ -915,7 +945,7 @@ function setDirectOrder(mid,val){
 function moveMemberOrder(mid,dir){
  var all=getNormalizedCommittee();
  var target=all.filter(function(x){return String(x.id)===String(mid)})[0];if(!target)return;
- var sameRound=all.filter(function(x){return x.round===target.round}).sort(function(a,b){return(a._ord-b._ord)||(a._idx-b._idx)});
+ var sameRound=all.filter(function(x){return x.round===target.round}).sort(comSort);
  sameRound.forEach(function(x,i){x._seq=(i+1)*10});
  var idx=-1;for(var i=0;i<sameRound.length;i++)if(String(sameRound[i].id)===String(mid))idx=i;
  var swapIdx=idx+dir;
@@ -924,6 +954,7 @@ function moveMemberOrder(mid,dir){
  var meta=Object.assign({},getComMeta());
  sameRound.forEach(function(x){meta[x.id]=Object.assign({},meta[x.id]||{},{ord:x._seq})});
  var nextSet=Object.assign({},SET,{comMeta:meta});
+ cacheComMeta(meta);
  SET=nextSet;renderCom();drawCmAdminRows();
  cApi("saveSettings",{key:adkey,settings:nextSet});
 }
@@ -988,7 +1019,7 @@ renderAdminLists=function(){
 };
 
 function drawCmAdminRows(){
- var all=getNormalizedCommittee().sort(function(a,b){return(b.round-a.round)||(a._ord-b._ord)||(a._idx-b._idx)});
+ var all=getNormalizedCommittee().sort(function(a,b){return(b.round-a.round)||comSort(a,b)});
  /* ترقيم تسلسلي واضح لكل عضو داخل دورته لعرضه في حقل الترتيب الرقمي */
  var seqByRound={};
  all.forEach(function(m){seqByRound[m.round]=(seqByRound[m.round]||0)+1;m._dispOrd=m._customOrd?m._ord:seqByRound[m.round]});
