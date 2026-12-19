@@ -382,7 +382,7 @@ function updateHomeCards(){
  if(!STATS_READY){if($("sk_alltime"))$("sk_alltime").innerHTML='<div><small>'+esc(t("alltime"))+'</small><strong aria-busy="true">…</strong></div>';if($("sk_fin_wrap"))$("sk_fin_wrap").innerHTML='<div class="fin-grid" aria-busy="true"><div><span>'+esc(t("cGoal"))+'</span><b>…</b></div><div><span>'+esc(t("cGot"))+'</span><b>…</b></div><div class="rem"><span>'+esc(t("cRem"))+'</span><b>…</b></div></div>';if($("home_csteps"))$("home_csteps").innerHTML=makeStepsHtml();if($("don_csteps"))$("don_csteps").innerHTML=makeStepsHtml();if($("mob_cta_txt"))$("mob_cta_txt").textContent=t("cta1");updateMobBar();return}
  var rem=Math.max(goal-got,0),p=goal?Math.min(100,Math.round(got/goal*1000)/10):0;
  var r1Tot=getR1Total(),allTime=r1Tot+got;
- if($("sk_alltime"))$("sk_alltime").innerHTML='<div><small>'+esc(t("alltime"))+'</small><strong>'+money(allTime)+'</strong></div><span class="alltime-tag">'+esc(t("alltimeSub"))+': '+money(r1Tot)+' + '+money(got)+'</span>';
+ if($("sk_alltime"))$("sk_alltime").innerHTML='<div><small>'+esc(t("alltime"))+'</small><strong>'+money(allTime)+'</strong></div>';
  if($("sk_plbl"))$("sk_plbl").textContent=t("pLbl");
  if($("sk_fin_wrap"))$("sk_fin_wrap").innerHTML='<div class="fin-grid"><div><span>'+esc(t("cGoal"))+'</span><b>'+money(goal)+'</b></div><div><span>'+esc(t("cGot"))+'</span><b>'+money(got)+'</b></div><div class="rem"><span>'+esc(t("cRem"))+'</span><b>'+money(rem)+'</b></div></div><div class="fin-bar"><i style="width:'+p+'%"></i></div>';
  if($("sk_diff"))$("sk_diff").innerHTML=t("pctDiff");
