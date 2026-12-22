@@ -562,7 +562,7 @@ function posRank(m){var rk={pres:0,vp:1,fnd:2,sup:2,head:0,vhead:1,mem:2,rep:3};
 function comSort(a,b){return(a._tier-b._tier)||(posRank(a)-posRank(b))||(a._ord-b._ord)||(a._idx-b._idx)}
 
 function getNormalizedCommittee(){
- var raw=(CNT.committee||[]).map(function(m){return Object.assign({},m)});if(raw.length&&!raw.some(function(m){return normAr(m.name).indexOf("اسراء عثمان")>=0}))raw.push({id:"SND-2-033",round:2,name:"إسراء عثمان محمد عبد الحفيظ - دفعة ٢٥",role:"عضو اللجنة الإعلامية",photo:""});
+ var raw=(CNT.committee||[]).map(function(m){return Object.assign({},m)});if(raw.length&&!raw.some(function(m){return normAr(m.name).indexOf("اسراء عثمان")>=0}))raw.push({id:"SND-2-033",round:2,name:"إسراء عثمان محمد عبد الحفيظ - دفعة ٢٥",role:"عضو اللجنة الإعلامية",photo:"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='%2367439f'/><text x='120' y='155' font-size='110' fill='white' text-anchor='middle' font-family='sans-serif'>إ</text></svg>"});
  var meta=getComMeta();
  var r1Photos={};
  raw.forEach(function(m){
