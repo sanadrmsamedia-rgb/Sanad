@@ -23,7 +23,7 @@
     /* ---- Sanad news: emergency-need disclosure ---- */
     'مكاشفة بخصوص الحوجة الطارئة اﻷخيرة': 'Disclosure regarding the latest urgent need',
     'مكاشفة بخصوص الحوجة الطارئة الأخيرة': 'Disclosure regarding the latest urgent need',
-    'بسم الله الرحمن الرحيم': 'In the name of God, the Most Gracious, the Most Merciful', '﷽': 'In the name of God, the Most Gracious, the Most Merciful',
+    'بسماللهالرحمنالرحيم': 'In the name of God, the Most Gracious, the Most Merciful', 'بسم الله الرحمن الرحيم': 'In the name of God, the Most Gracious, the Most Merciful', '﷽': 'In the name of God, the Most Gracious, the Most Merciful',
     '[ مكاشفة مالية | مبادرة سند ]': '[ Financial disclosure | Sanad Initiative ]',
     'خلف كل مساهمة أثر، وخلف كل رقم حكاية طالبٍ استطاع أن يواصل طريقه نحو حلمه.': 'Behind every contribution is an impact, and behind every number is the story of a student who was able to continue on the path toward their dream.',
     'خلف كل مساهمة أثر، وخلف كل رقم حكاية طالب استطاع أن يواصل طريقه نحو حلمه.': 'Behind every contribution is an impact, and behind every number is the story of a student who was able to continue on the path toward their dream.',
