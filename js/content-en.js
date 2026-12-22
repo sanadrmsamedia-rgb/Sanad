@@ -23,7 +23,7 @@
     /* ---- Sanad news: emergency-need disclosure ---- */
     'مكاشفة بخصوص الحوجة الطارئة اﻷخيرة': 'Disclosure regarding the latest urgent need',
     'مكاشفة بخصوص الحوجة الطارئة الأخيرة': 'Disclosure regarding the latest urgent need',
-    '﷽': 'In the name of God, the Most Gracious, the Most Merciful',
+    'بسم الله الرحمن الرحيم': 'In the name of God, the Most Gracious, the Most Merciful', '﷽': 'In the name of God, the Most Gracious, the Most Merciful',
     '[ مكاشفة مالية | مبادرة سند ]': '[ Financial disclosure | Sanad Initiative ]',
     'خلف كل مساهمة أثر، وخلف كل رقم حكاية طالبٍ استطاع أن يواصل طريقه نحو حلمه.': 'Behind every contribution is an impact, and behind every number is the story of a student who was able to continue on the path toward their dream.',
     'خلف كل مساهمة أثر، وخلف كل رقم حكاية طالب استطاع أن يواصل طريقه نحو حلمه.': 'Behind every contribution is an impact, and behind every number is the story of a student who was able to continue on the path toward their dream.',
@@ -135,7 +135,7 @@
         return LETTERS[c] || '';
       }).join(''));
     }
-    var out = s;
+    var out = s.replace(/[\u064B-\u0652\u0670\u0640]/g, '');
     for (var i = 0; i < KEYS.length; i++) {
       if (out.indexOf(KEYS[i]) !== -1) out = out.split(KEYS[i]).join(MAP[KEYS[i]]);
     }
