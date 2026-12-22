@@ -85,7 +85,7 @@
     'شذى حسن موسى': 'Shaza Hassan Musa',
     'آمال هشام': 'Amal Hisham',
     'محمد عبدالله': 'Mohammed Abdullah',
-    'مأمون ماضي': 'Mamoun Madi',
+    'مأمون ماضي': 'Mamoun Madi', 'إسراء عثمان محمد عبد الحفيظ': 'Israa Osman Mohamed Abdel Hafiz',
     /* ---- Organizing committee: roles ---- */
     'ممثلة الدفعة ٢٠ ورئيسة لجنة الحصر': 'Batch 20 Representative and Chair of the Screening & Documentation Committee',
     'رئيس لجنة الشؤون المالية والعلاقات الخارجية': 'Chair of the Finance & External Relations Committee',
