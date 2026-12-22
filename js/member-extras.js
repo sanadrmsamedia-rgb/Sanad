@@ -25,7 +25,7 @@
     if (membersRequested) return;
     membersRequested = true;
     var script = document.createElement('script');
-    script.src = 'member/members.js?v=20261222a';
+    script.src = 'member/members.js?v=20261222q';
     script.onload = function () {
       try {
         var data = (typeof MEMBERS !== 'undefined') ? MEMBERS : null;
@@ -689,7 +689,7 @@
   function runAdmin() { buildAdmin(); collapsible(); }
   if (!collect()) {
     var script = document.createElement('script');
-    script.src = 'member/members.js?v=20261222a';
+    script.src = 'member/members.js?v=20261222q';
     script.onload = runAdmin;
     document.head.appendChild(script);
   }
