@@ -174,8 +174,8 @@
     }
     var question = english ? 'What are operational fees?' : 'ما هي الرسوم التشغيلية؟';
     var answer = english
-      ? 'Operational fees are the costs of running the initiative itself, such as communications, transport, printing member cards, technical tools and transfer charges. Donating towards them helps tuition donations reach students in full. To contribute, use the existing donate page and, where possible, write “operational fees” in the transfer note.'
-      : 'الرسوم التشغيلية هي التكاليف اللازمة لتشغيل المبادرة واستمرار عملها، مثل الاتصالات والتنقل وطباعة بطاقات الأعضاء والأدوات والخدمات التقنية ورسوم التحويل. تبرعك لها يساعد على أن تصل تبرعات الرسوم الدراسية إلى الطلاب كاملة. للمساهمة، استخدم صفحة التبرع الحالية واكتب «رسوم تشغيلية» في ملاحظة التحويل إن أمكن.';
+      ? 'Operational fees are the costs of running the initiative itself, such as logistical operations, subscriptions to operational programs, and developing the initiative. Donating towards them helps tuition donations reach students in full. To contribute, use the existing donate page and, where possible, write “operational fees” in the transfer note.'
+      : 'الرسوم التشغيلية هي التكاليف اللازمة لتشغيل المبادرة واستمرار عملها، مثل التشغيل اللوجستي واشتراك البرامج التشغيلية وتطوير المبادرة. تبرعك لها يساعد على أن تصل تبرعات الرسوم الدراسية إلى الطلاب كاملة. للمساهمة، استخدم صفحة التبرع الحالية واكتب «رسوم تشغيلية» في ملاحظة التحويل إن أمكن.';
     var cta = english ? 'Donate to operational fees' : 'تبرع للرسوم التشغيلية';
     var summaryEl = item.querySelector('summary');
     var textEl = item.querySelector('p');
@@ -458,10 +458,10 @@
       ? 'Donate to Sanad operational fees'
       : 'التبرع للرسوم التشغيلية لسند';
     document.getElementById('sanad-operational-body').innerHTML = english
-      ? '<p style="margin:0 0 10px">Operational fees are the costs of running Sanad itself: communications, transport, printing member cards, technical tools and transfer charges.</p>' +
+      ? '<p style="margin:0 0 10px">Operational fees are the costs of running Sanad itself: logistical operations, subscriptions to operational programs, and developing the initiative.</p>' +
         '<p style="margin:0 0 10px">Your contribution helps tuition donations reach students in full, and helps Sanad keep growing.</p>' +
         '<p style="margin:0">After you complete your donation, you will receive an <strong>email receipt and thank-you message</strong> for helping develop Sanad, so please enter your email address correctly in the donation form.</p>'
-      : '<p style="margin:0 0 10px">الرسوم التشغيلية هي التكاليف اللازمة لتشغيل مبادرة سند واستمرار عملها: الاتصالات والتنقل وطباعة بطاقات الأعضاء والأدوات والخدمات التقنية ورسوم التحويل.</p>' +
+      : '<p style="margin:0 0 10px">الرسوم التشغيلية هي التكاليف اللازمة لتشغيل مبادرة سند واستمرار عملها: التشغيل اللوجستي واشتراك البرامج التشغيلية وتطوير المبادرة.</p>' +
         '<p style="margin:0 0 10px">مساهمتك تساعد على أن تصل تبرعات الرسوم الدراسية إلى الطلاب كاملة، وتساعد سند على الاستمرار والتطور.</p>' +
         '<p style="margin:0">بعد إتمام تبرعك ستصلك <strong>رسالة بريد إلكتروني بالإيصال والشكر</strong> لمساعدتك في تطوير سند، لذا يرجى إدخال بريدك الإلكتروني بشكل صحيح في نموذج التبرع.</p>';
     document.getElementById('sanad-operational-continue').textContent = english
