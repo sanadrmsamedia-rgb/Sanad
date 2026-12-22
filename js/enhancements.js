@@ -5,10 +5,10 @@
 /* ===== نصوص إضافية بالعربي والإنجليزي ===== */
 Object.assign(TX.ar,{
  tabs:["دخول","إنشاء حساب","ضيف"],btng:"المتابعة كضيف",copied:"اتنسخ ✓",
- alltime:"إجمالي ما دخل سند منذ انطلاقها",alltimeSub:"الدورة الأولى + الدورة الحالية",
- cGoal:"المطلوب للدورة الحالية",cGot:"تم جمعه حتى الآن",cRem:"المتبقي للدورة",
+ alltime:"إجمالي ما دخل سند منذ انطلاقها",alltimeSub:"الفصل الأول + الفصل الحالي",
+ cGoal:"المطلوب للفصل الحالي",cGot:"تم جمعه حتى الآن",cRem:"المتبقي للفصل",
  pLbl:"نسبة التقدم",
- pctDiff:"<b>الفرق بين النسبتين:</b> <b>نسبة التقدم</b> تقيس ما جُمع من المبلغ المطلوب للدورة الحالية، بينما <b>نسبة التغطية</b> تقيس عدد الطلاب الذين سُدِّدت رسومهم فعلياً من إجمالي الطلاب المسجلين في الدورة.",
+ pctDiff:"<b>الفرق بين النسبتين:</b> <b>نسبة التقدم</b> تقيس ما جُمع من المبلغ المطلوب للفصل الحالي، بينما <b>نسبة التغطية</b> تقيس عدد الطلاب الذين سُدِّدت رسومهم فعلياً من إجمالي الطلاب المسجلين في الفصل.",
  cj1t:"انسخ الكود",cj1d:"اختر المبلغ وانسخ كود تبرعك",
  cj2t:"حول واكتبه مع الإيصال",cj2d:"تأكد أن اسم صاحب الحساب الظاهر عند التحويل مطابق للاسم المكتوب هنا قبل الإرسال، وضع الكود في ملاحظة التحويل وارفع الإيصال",
  cj3t:"تابع أثرك بالكود",cj3d:"ابحث بالكود لمتابعة التحقق والأثر",
@@ -41,10 +41,10 @@ Object.assign(TX.ar,{
 });
 Object.assign(TX.en,{
  tabs:["Sign in","Create account","Guest"],btng:"Continue as guest",copied:"Copied ✓",
- alltime:"Total raised since Sanad started",alltimeSub:"Round 1 + Current Round",
- cGoal:"Current round goal",cGot:"Raised so far",cRem:"Still needed",
+ alltime:"Total raised since Sanad started",alltimeSub:"Term 1 + Current Term",
+ cGoal:"Current term goal",cGot:"Raised so far",cRem:"Still needed",
  pLbl:"Progress",
- pctDiff:"<b>Progress vs. Coverage:</b> <b>Progress %</b> measures funds raised toward this round’s financial goal, whereas <b>Coverage %</b> measures how many registered students have had their tuition paid.",
+ pctDiff:"<b>Progress vs. Coverage:</b> <b>Progress %</b> measures funds raised toward this term’s financial goal, whereas <b>Coverage %</b> measures how many registered students have had their tuition paid.",
  cj1t:"Copy the code",cj1d:"Pick an amount & copy your code",
  cj2t:"Transfer & attach receipt",cj2d:"Check the account-holder name shown by your bank matches the name here before sending, add the code to the transfer note & upload the receipt",
  cj3t:"Track your impact",cj3d:"Search with your code anytime",
