@@ -25,7 +25,7 @@ if(CONFIG.API_URL)D=[];/* لا بيانات تجريبية في وضع الإن�
 /* ============================================================================ */
 Object.assign(TX.en,{signin:"Sign in",ad:"Before you donate",tabs:["Sign in","Create account","Guest"],pw:"Password",btnin:"Sign in",btnup:"Create account",btng:"Continue as guest",gn:"No account needed. Keep your donation code so you can track your donation later.",bademail:"The email is written incorrectly, please check it.",nameEmpty:"The name is empty",emailEmpty:"The email is empty",ae0:"Check your email and password.",ae1:"Enter your name and email. The password needs at least 8 characters.",ae2:"This email already has an account. Sign in instead.",net:"Could not complete the request. Please check your code and details, or try again using another browser (such as Chrome or Safari).",so:"Sign out",mh:"My donations",mt:"Hello, {n}. Verified total: {s}. Donations: {c}.",none:"No donations yet.",view:"View impact",close:"Close",
 ch:"Impact in numbers",cn:"Tap or hover over a chart to see the figures.",ctabs:["Progress","Over time","By country"],raised2:"Raised",left:"Still needed",total:"Total",tipdef:"Select a part of the chart to see its figure."});
-Object.assign(TX.ar,{signin:"تسجيل الدخول",ad:"قبل أن تتبرع",tabs:["دخول","إنشاء حساب","زائر"],pw:"كلمة المرور",btnin:"تسجيل الدخول",btnup:"إنشاء حساب",btng:"المتابعة كزائر",gn:"لا تحتاج إلى حساب. احتفظ برمز تبرعك لتتابعه لاحقاً.",bademail:"الإيميل مكتوب غلط، راجعو",ae0:"تحقق من البريد الإلكتروني وكلمة المرور.",ae1:"أدخل اسمك وبريدك الإلكتروني. كلمة المرور 8 أحرف على الأقل.",ae2:"هذا البريد لديه حساب بالفعل. سجّل الدخول.",net:"لم تكتمل العملية. تأكد من إدخال الكود والبيانات بشكل صحيح، أو حاول مرة أخرى من متصفح آخر (مثل Chrome أو Safari).",so:"تسجيل الخروج",mh:"تبرعاتي",mt:"مرحباً {n}. المجموع الموثّق: {s}. عدد التبرعات: {c}.",none:"لا توجد تبرعات بعد.",view:"عرض الأثر",close:"إغلاق",
+Object.assign(TX.ar,{nameEmpty:"الاسم فارغ",emailEmpty:"البريد الإلكتروني فارغ",signin:"تسجيل الدخول",ad:"قبل أن تتبرع",tabs:["دخول","إنشاء حساب","زائر"],pw:"كلمة المرور",btnin:"تسجيل الدخول",btnup:"إنشاء حساب",btng:"المتابعة كزائر",gn:"لا تحتاج إلى حساب. احتفظ برمز تبرعك لتتابعه لاحقاً.",bademail:"الإيميل مكتوب غلط، راجعو",ae0:"تحقق من البريد الإلكتروني وكلمة المرور.",ae1:"أدخل اسمك وبريدك الإلكتروني. كلمة المرور 8 أحرف على الأقل.",ae2:"هذا البريد لديه حساب بالفعل. سجّل الدخول.",net:"لم تكتمل العملية. تأكد من إدخال الكود والبيانات بشكل صحيح، أو حاول مرة أخرى من متصفح آخر (مثل Chrome أو Safari).",so:"تسجيل الخروج",mh:"تبرعاتي",mt:"مرحباً {n}. المجموع الموثّق: {s}. عدد التبرعات: {c}.",none:"لا توجد تبرعات بعد.",view:"عرض الأثر",close:"إغلاق",
 ch:"الأثر بالأرقام",cn:"المس الرسم أو مرّر المؤشر فوقه لترى الأرقام.",ctabs:["التقدم","عبر الزمن","حسب الدولة"],raised2:"تم جمعه",left:"المتبقي",total:"المجموع",tipdef:"اختر جزءاً من الرسم لترى رقمه."});
 var STU=0,STU_LEFT=0,user=null,guest=false,pend=null,ctab=0,COL=["#df5e89","#67439f","#f2a1bd","#a98bdc","#8a6bb8"],
 M=[0,0,0,0,0,0],
@@ -159,7 +159,7 @@ function validEmail(e){
  if(emailSuggestion(e))return false; /* gmail.con / gmial.com إلخ */
  return true;
 }
-function emailWarnText(e){
+function fieldMsg(id,key){var inp=$(id);if(!inp)return;var m=$(id+"_msg");if(!m){m=document.createElement("div");m.id=id+"_msg";m.className="err";m.setAttribute("role","alert");inp.parentNode.insertBefore(m,inp.nextSibling)}if(key){m.textContent=t(key);m.classList.remove("hide");inp.setAttribute("aria-invalid","true")}else{m.textContent="";m.classList.add("hide");inp.removeAttribute("aria-invalid")}if(!inp.dataset.msgBound){inp.dataset.msgBound="1";inp.addEventListener("input",function(){fieldMsg(id,null)})}} function emailWarnText(e){
  e=(e||"").trim();
  var msg=t("bademail"),sug=emailSuggestion(e);
  if(e&&e.indexOf("@")<0)msg+=(lang==="ar"?" — لازم يكون فيه @":" — it must contain @");
@@ -221,8 +221,8 @@ Object.assign(TX.en,{badcode:"There is an issue with the donation code or detail
 $("n3").onclick=function(){
  var btn=this;if(btn.disabled)return;
  var rc=$("rcode").value.trim().toUpperCase(),a=+$("ra").value,n=$("nm").value.trim(),e=$("em").value.trim(),x=$("tx").value.trim();
- if(!validEmail(e)||($("gift_em").value.trim()&&!validEmail($("gift_em").value.trim()))){$("e3").textContent=t("bademail");$("e3").classList.remove("hide");return}
-  if(!rc||!(a>=1)||!n){$("e3").textContent=t("e3");$("e3").classList.remove("hide");return}
+ fieldMsg("nm",n?null:"nameEmpty");fieldMsg("em",!e?"emailEmpty":(!validEmail(e)?"bademail":null));fieldMsg("gift_em",($("gift_em").value.trim()&&!validEmail($("gift_em").value.trim()))?"bademail":null);if(!validEmail(e)||($("gift_em").value.trim()&&!validEmail($("gift_em").value.trim()))){$("e3").classList.add("hide");$(!validEmail(e)?"em":"gift_em").focus();return}
+  if(!n){$("e3").classList.add("hide");$("nm").focus();return}if(!rc||!(a>=1)){$("e3").textContent=t("e3");$("e3").classList.remove("hide");return}
  $("e3").classList.add("hide");
  var ini=n.split(/\s+/).map(function(w){return w.charAt(0).toUpperCase()+"."}).join("").slice(0,6);
  var cv=$("co").value.trim()||"-";C[cv]=C[cv]||{en:cv,ar:cv};
@@ -287,8 +287,8 @@ function pick(){$("gform").classList.remove("hide");$("gdone").classList.add("hi
  if(user){if(!$("gn_n").value)$("gn_n").value=user.name;if(!$("gn_e").value)$("gn_e").value=user.email;if(!$("gn_c").value)$("gn_c").value=user.country||""}
  $("gform").scrollIntoView({block:"nearest"})}
 function startPledge(){var n=$("gn_n").value.trim(),e=$("gn_e").value.trim().toLowerCase();
- if(!validEmail(e)){$("gerr").textContent=t("bademail");$("gerr").classList.remove("hide");return}
-  if(!n){$("gerr").textContent=t("gerr");$("gerr").classList.remove("hide");return}
+ fieldMsg("gn_n",n?null:"nameEmpty");fieldMsg("gn_e",!e?"emailEmpty":(!validEmail(e)?"bademail":null));if(!validEmail(e)){$("gerr").classList.add("hide");$("gn_e").focus();return}
+  if(!n){$("gerr").classList.add("hide");$("gn_n").focus();return}
  $("gerr").classList.add("hide");
  var p={code:"PLG-"+(Math.random().toString(36)+"000000").slice(2,8).toUpperCase(),name:n,email:e,country:$("gn_c").value.trim(),plan:gf==0?"Monthly":"Yearly",amount:gamt(),ann:$("gn_a").checked};
  var fin=function(){$("gform").classList.add("hide");$("gdone").classList.remove("hide");$("gthx").textContent=fill(t("gthx"),{n:n.split(/\s+/)[0],c:p.code});$("gaft").textContent=fill(t("gaft"),{w:t("gw")[gf]});$("gup").setAttribute("data-c",p.code);$("gup").setAttribute("data-a",p.amount)};
