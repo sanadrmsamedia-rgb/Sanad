@@ -72,7 +72,7 @@
     'ترتيل أحمد عبدالله': 'Tarteel Ahmed Abdullah',
     'دعاء أحمد الزبال': 'Duaa Ahmed Al-Zabbal',
     'رأفة عادل سيدأحمد': 'Raafa Adel Sayed Ahmed',
-    'محمد شقيفة علي': 'Mohammed Shaqifa Ali',
+    'محمد شقيفة علي': 'Mohamed Shaqifa Ali',
     'محمد آدم سبيل': 'Mohammed Adam Sabil',
     'نعمة علي أحمد': 'Neama Ali Ahmed',
     'مزن الطريفي': 'Mazn Al-Turaifi',
