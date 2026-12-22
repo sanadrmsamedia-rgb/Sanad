@@ -343,3 +343,144 @@
     'padding:16px 11px!important}}';
   document.head.appendChild(style);
 })();
+
+
+/* Operational donation modal: explains operational fees before
+   continuing to the existing donate form. After donating, the
+   donor receives an email receipt / thank-you (sent by the Apps
+   Script in apps-script/operational-donations.gs). */
+(function () {
+  'use strict';
+  var source = 'floating_button';
+
+  function isEnglish() {
+    return /^en/i.test(document.documentElement.lang || '');
+  }
+  function clearFlag() {
+    try {
+      sessionStorage.removeItem('sanadDonationCategory');
+      sessionStorage.removeItem('sanadDonationSource');
+    } catch (error) {}
+    var chip = document.getElementById('sanad-operational-chip');
+    if (chip) chip.remove();
+  }
+  function setFlag() {
+    try {
+      sessionStorage.setItem('sanadDonationCategory', 'operational');
+      sessionStorage.setItem('sanadDonationSource', source);
+    } catch (error) {}
+  }
+
+  function buildModal() {
+    var overlay = document.getElementById('sanad-operational-modal');
+    if (overlay) return overlay;
+    overlay = document.createElement('div');
+    overlay.id = 'sanad-operational-modal';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:10000;display:none;' +
+      'align-items:center;justify-content:center;padding:18px;' +
+      'background:rgba(43,23,69,.55)';
+    var card = document.createElement('div');
+    card.style.cssText = 'background:#fff;border-radius:22px;max-width:460px;width:100%;' +
+      'max-height:88vh;overflow:auto;padding:28px 24px;position:relative;' +
+      'box-shadow:0 24px 60px rgba(43,23,69,.35);line-height:1.9';
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.id = 'sanad-operational-close';
+    close.setAttribute('aria-label', 'Close');
+    close.textContent = '×';
+    close.style.cssText = 'position:absolute;top:10px;inset-inline-end:14px;background:transparent;' +
+      'border:0;font-size:26px;line-height:1;cursor:pointer;color:#7a1f45';
+    var title = document.createElement('h2');
+    title.id = 'sanad-operational-title';
+    title.style.cssText = 'margin:0 0 10px;color:#3b1d63;font-size:22px';
+    var body = document.createElement('div');
+    body.id = 'sanad-operational-body';
+    var actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin-top:18px';
+    var cont = document.createElement('button');
+    cont.type = 'button';
+    cont.id = 'sanad-operational-continue';
+    cont.style.cssText = 'flex:1;background:#df5e89;color:#fff;border:0;border-radius:999px;' +
+      'padding:13px 20px;font:inherit;font-weight:800;cursor:pointer';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.id = 'sanad-operational-cancel';
+    cancel.style.cssText = 'background:#f3eafb;color:#3b1d63;border:0;border-radius:999px;' +
+      'padding:13px 20px;font:inherit;font-weight:700;cursor:pointer';
+    actions.appendChild(cont);
+    actions.appendChild(cancel);
+    card.appendChild(close);
+    card.appendChild(title);
+    card.appendChild(body);
+    card.appendChild(actions);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    function hide(clear) {
+      overlay.style.display = 'none';
+      if (clear) clearFlag();
+    }
+    close.addEventListener('click', function () { hide(true); });
+    cancel.addEventListener('click', function () { hide(true); });
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) hide(true);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && overlay.style.display !== 'none') hide(true);
+    });
+    cont.addEventListener('click', function () {
+      setFlag();
+      hide(false);
+      var candidates = document.querySelectorAll(
+        '[role="tab"], nav button, header button, .tabs button, .tab');
+      for (var i = 0; i < candidates.length; i++) {
+        var label = (candidates[i].textContent || '').trim();
+        if (label === 'تبرع' || /^donate$/i.test(label)) {
+          candidates[i].click();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+      }
+      var section = document.getElementById('donate');
+      if (section) section.scrollIntoView({ behavior: 'smooth' });
+    });
+    return overlay;
+  }
+
+  function openModal(from) {
+    source = from;
+    var overlay = buildModal();
+    var english = isEnglish();
+    overlay.dir = english ? 'ltr' : 'rtl';
+    document.getElementById('sanad-operational-title').textContent = english
+      ? 'Donate to Sanad operational fees'
+      : 'التبرع للرسوم التشغيلية لسند';
+    document.getElementById('sanad-operational-body').innerHTML = english
+      ? '<p style="margin:0 0 10px">Operational fees are the costs of running Sanad itself: communications, transport, printing member cards, technical tools and transfer charges.</p>' +
+        '<p style="margin:0 0 10px">Your contribution helps tuition donations reach students in full, and helps Sanad keep growing.</p>' +
+        '<p style="margin:0">After you complete your donation, you will receive an <strong>email receipt and thank-you message</strong> for helping develop Sanad, so please enter your email address correctly in the donation form.</p>'
+      : '<p style="margin:0 0 10px">الرسوم التشغيلية هي التكاليف اللازمة لتشغيل مبادرة سند واستمرار عملها: الاتصالات والتنقل وطباعة بطاقات الأعضاء والأدوات والخدمات التقنية ورسوم التحويل.</p>' +
+        '<p style="margin:0 0 10px">مساهمتك تساعد على أن تصل تبرعات الرسوم الدراسية إلى الطلاب كاملة، وتساعد سند على الاستمرار والتطور.</p>' +
+        '<p style="margin:0">بعد إتمام تبرعك ستصلك <strong>رسالة بريد إلكتروني بالإيصال والشكر</strong> لمساعدتك في تطوير سند، لذا يرجى إدخال بريدك الإلكتروني بشكل صحيح في نموذج التبرع.</p>';
+    document.getElementById('sanad-operational-continue').textContent = english
+      ? 'Continue to donate' : 'متابعة التبرع';
+    document.getElementById('sanad-operational-cancel').textContent = english
+      ? 'Not now' : 'ليس الآن';
+    overlay.style.display = 'flex';
+    document.getElementById('sanad-operational-continue').focus();
+  }
+
+  document.addEventListener('click', function (event) {
+    if (event.target.closest('#sanad-operational-donate')) {
+      event.preventDefault();
+      event.stopPropagation();
+      openModal('floating_button');
+    } else if (event.target.closest('#faq-operational button')) {
+      event.preventDefault();
+      event.stopPropagation();
+      openModal('faq');
+    }
+  }, true);
+})();
