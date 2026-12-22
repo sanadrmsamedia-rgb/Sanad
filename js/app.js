@@ -361,7 +361,7 @@ $("fl").onchange=function(){RC={kind:"",file:null,busy:false};$("e3").classList.
  im.src=u};
 $("rform").addEventListener("click",function(e){if(!e.target.closest("#n3"))return;var f=$("fl").files[0];if(!f)RC={kind:"",file:null,busy:false};var m=CONFIG.RECEIPT_CHECK||"block",bad=null;
  if(f&&RC.busy)bad="rcwait";else if(RC.kind=="big")bad="rcbig";else if(m=="block"){if(!f)bad="rcreq";else if(RC.kind=="other")bad="rcbad"}
- if(bad){e.stopPropagation();e.preventDefault();rcMsg(bad)}},true);
+ if(bad){e.stopPropagation();e.preventDefault();fieldMsg("nm",$("nm").value.trim()?null:"nameEmpty");fieldMsg("em",!($("em").value.trim())?"emailEmpty":(!validEmail($("em").value.trim())?"bademail":null));rcMsg(bad)}},true);
 
 /* ---- Friday giving: banner shows on Fridays (Sudan time) ---- */
 Object.assign(TX.en,{frg:"Blessed Friday",frq:"The Messenger of Allah (peace be upon him) said:",frh:"\u201cCharity never decreases wealth.\u201d",frs:"Narrated by Muslim",frb:"Give this Friday\u2019s sadaqah",frsh:"Share",frshare:"The Messenger of Allah (peace be upon him) said: \u201cCharity never decreases wealth.\u201d Join us this Friday in supporting Sudan\u2019s medical students:",pfri:"Friday gifts: {n}"});
