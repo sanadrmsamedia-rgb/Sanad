@@ -484,3 +484,217 @@
     }
   }, true);
 })();
+
+
+/* Committee click fix + admin member-card editing + collapsible admin
+   sections. The committee group container contains several members, so
+   handlers bound to it opened the last member added to the group
+   (e.g. Mohamed Shaqifa SND-2-002 opened Mamoun SND-2-003). A capture-
+   phase handler re-matches the clicked card's own image/name and stops
+   the event before any group handler can overwrite the destination. */
+(function () {
+  'use strict';
+  var members = [];
+  var memberData = {};
+  function norm(value) {
+    return String(value || '')
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g, ' ')
+      .replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function collect() {
+    try {
+      if (typeof MEMBERS === 'undefined' || !MEMBERS) return false;
+      members = [];
+      Object.keys(MEMBERS).forEach(function (code) {
+        var entry = MEMBERS[code] || {};
+        var member = [entry.code || code, entry.name || ''];
+        members.push(member);
+        memberData[member[0]] = entry;
+      });
+      return members.length > 0;
+    } catch (error) { return false; }
+  }
+  function match(raw) {
+    var name = norm(String(raw || '').split(/\s[-–—]\s/)[0])
+      .replace(/\s+دفعه\s*\S*$/, '').trim();
+    if (!name) return null;
+    var tokens = name.split(' ');
+    var best = null, bestScore = 0, tied = false;
+    members.forEach(function (member) {
+      var mt = norm(member[1]).split(' ');
+      if (norm(member[1]) === name) { best = member; bestScore = 99; tied = false; return; }
+      var shared = tokens.filter(function (t) { return mt.indexOf(t) !== -1; }).length;
+      var prefix = 0;
+      while (prefix < tokens.length && prefix < mt.length && tokens[prefix] === mt[prefix]) prefix++;
+      var score = shared / Math.max(tokens.length, mt.length) + (prefix >= 2 ? prefix : 0);
+      if (shared >= 2 && score > bestScore) { best = member; bestScore = score; tied = false; }
+      else if (shared >= 2 && score === bestScore && best && best[0] !== member[0]) tied = true;
+    });
+    return tied ? null : best;
+  }
+  document.addEventListener('click', function (event) {
+    if (!members.length) collect();
+    if (!members.length || !event.target.closest) return;
+    if (event.target.closest('#adbody, a, button, input, select, textarea, label')) return;
+    var img = event.target.closest('img');
+    var member = img ? match(img.alt) : null;
+    if (!member) {
+      var card = event.target.closest('[class*="committee" i],[class*="team" i],[class*="person" i],[class*="card" i]');
+      if (card && card.querySelectorAll('img').length === 1) {
+        member = match(card.querySelector('img').alt) ||
+          match((card.textContent || '').trim().slice(0, 80));
+      }
+    }
+    if (!member) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    window.location.href = 'member/?code=' + encodeURIComponent(member[0]);
+  }, true);
+  function getSettings() {
+    try { return (typeof SET !== 'undefined' && SET && typeof SET === 'object') ? SET : null; }
+    catch (error) { return null; }
+  }
+  function overrides() {
+    var settings = getSettings();
+    var cards = settings && settings.memberCards;
+    if (typeof cards === 'string') { try { cards = JSON.parse(cards); } catch (e) { cards = null; } }
+    return (cards && typeof cards === 'object') ? cards : {};
+  }
+  var FIELDS = [['name','الاسم'],['position','المنصب'],['committee','اللجنة'],
+    ['batch','الدفعة'],['joined','تاريخ الانضمام'],['email','البريد الإلكتروني'],
+    ['job_description','الوصف الوظيفي'],['photo','رابط الصورة']];
+  function buildAdmin() {
+    var body = document.getElementById('adbody');
+    if (!body || document.getElementById('sanad-member-cards-panel')) return;
+    if (!members.length) collect();
+    if (!members.length) return;
+    var panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.id = 'sanad-member-cards-panel';
+    var heading = document.createElement('h3');
+    heading.textContent = 'بطاقات الأعضاء';
+    panel.appendChild(heading);
+    var intro = document.createElement('p');
+    intro.textContent = 'اختر عضواً من القائمة لتحرير بيانات بطاقته، ثم احفظ.';
+    panel.appendChild(intro);
+    var select = document.createElement('select');
+    select.id = 'sanad-member-card-select';
+    select.style.width = '100%';
+    members.forEach(function (member) {
+      var option = document.createElement('option');
+      option.value = member[0];
+      option.textContent = member[0] + ' — ' + member[1];
+      select.appendChild(option);
+    });
+    panel.appendChild(select);
+    var inputs = {};
+    FIELDS.forEach(function (field) {
+      var label = document.createElement('label');
+      label.textContent = field[1];
+      label.style.display = 'block';
+      label.style.marginTop = '8px';
+      var input = document.createElement(field[0] === 'job_description' ? 'textarea' : 'input');
+      input.id = 'sanad-member-card-' + field[0];
+      input.style.width = '100%';
+      label.appendChild(input);
+      panel.appendChild(label);
+      inputs[field[0]] = input;
+    });
+    var save = document.createElement('button');
+    save.type = 'button'; save.textContent = 'حفظ البطاقة';
+    var reset = document.createElement('button');
+    reset.type = 'button'; reset.textContent = 'إعادة للبيانات الأصلية';
+    var preview = document.createElement('a');
+    preview.textContent = 'معاينة البطاقة'; preview.target = '_blank'; preview.rel = 'noopener';
+    var status = document.createElement('p');
+    status.id = 'sanad-member-card-status';
+    panel.appendChild(save); panel.appendChild(reset);
+    panel.appendChild(preview); panel.appendChild(status);
+    var report = document.getElementById('rpanel');
+    if (report && report.parentElement === body) body.insertBefore(panel, report);
+    else body.appendChild(panel);
+    function fill() {
+      var base = memberData[select.value] || {};
+      var over = overrides()[select.value] || {};
+      FIELDS.forEach(function (field) {
+        var value = over[field[0]];
+        if (value === undefined || value === null) value = base[field[0]];
+        inputs[field[0]].value = (value === undefined || value === null) ? '' : value;
+      });
+      preview.href = 'member/?code=' + encodeURIComponent(select.value);
+      status.textContent = '';
+    }
+    select.addEventListener('change', fill);
+    fill();
+    function persist(cards, doneText) {
+      var settings = getSettings();
+      if (!settings || typeof cApi !== 'function') {
+        status.textContent = 'تعذر الحفظ: سجل الدخول كمسؤول أولاً.'; return;
+      }
+      settings.memberCards = cards;
+      status.textContent = 'جارٍ الحفظ…';
+      cApi('saveSettings', { settings: settings }).then(function () {
+        status.textContent = doneText;
+      }).catch(function () { status.textContent = 'تعذر الحفظ، حاول مرة أخرى.'; });
+    }
+    save.addEventListener('click', function () {
+      var cards = overrides();
+      var entry = {};
+      FIELDS.forEach(function (field) { entry[field[0]] = inputs[field[0]].value.trim(); });
+      cards[select.value] = entry;
+      persist(cards, 'تم حفظ البطاقة.');
+    });
+    reset.addEventListener('click', function () {
+      var cards = overrides();
+      delete cards[select.value];
+      persist(cards, 'تمت إعادة البطاقة للبيانات الأصلية.');
+      setTimeout(fill, 0);
+    });
+  }
+  function collapsible() {
+    var body = document.getElementById('adbody');
+    if (!body) return;
+    body.querySelectorAll(':scope > .panel').forEach(function (panel, index) {
+      if (panel.dataset.sanadCollapsible) return;
+      var heading = panel.querySelector(':scope > h3, :scope > h2');
+      if (!heading) return;
+      panel.dataset.sanadCollapsible = '1';
+      var wrap = document.createElement('div');
+      wrap.className = 'sanad-panel-body';
+      while (heading.nextSibling) wrap.appendChild(heading.nextSibling);
+      panel.appendChild(wrap);
+      var arrow = document.createElement('span');
+      arrow.setAttribute('aria-hidden', 'true');
+      heading.appendChild(arrow);
+      heading.style.cursor = 'pointer';
+      heading.setAttribute('role', 'button');
+      heading.setAttribute('tabindex', '0');
+      function setOpen(open) {
+        wrap.style.display = open ? '' : 'none';
+        arrow.textContent = open ? ' ▾' : ' ▸';
+        heading.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      setOpen(index === 0);
+      heading.addEventListener('click', function () { setOpen(wrap.style.display === 'none'); });
+      heading.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault(); setOpen(wrap.style.display === 'none');
+        }
+      });
+    });
+  }
+  function runAdmin() { buildAdmin(); collapsible(); }
+  if (!collect()) {
+    var script = document.createElement('script');
+    script.src = 'member/members.js?v=20261222a';
+    script.onload = runAdmin;
+    document.head.appendChild(script);
+  }
+  runAdmin();
+  new MutationObserver(runAdmin).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(runAdmin, 1000);
+  setTimeout(runAdmin, 3000);
+})();
