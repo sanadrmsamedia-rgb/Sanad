@@ -1,42 +1,13 @@
 /* Sanad member extras: local committee photos, member-card links,
-   floating operational-donations button and operational-fees FAQ. */
+   floating operational-donations button and operational-fees FAQ.
+   Member names/codes/photos are loaded from member/members.js so the
+   committee cards always match the published member cards. */
 (function () {
   'use strict';
 
-  var MEMBERS = [
-    ['SND-2-001', 'محمد شقيفة علي'],
-    ['SND-2-002', 'مأمون ماضي'],
-    ['SND-2-003', 'محمد آدم سبيل'],
-    ['SND-2-004', 'نعمة علي أحمد'],
-    ['SND-2-005', 'مزن الطريفي'],
-    ['SND-2-006', 'آلاء علي عبود'],
-    ['SND-2-007', 'ربى صلاح حسن'],
-    ['SND-2-008', 'محمد طارق عبد الكريم عبد الفضيل'],
-    ['SND-2-009', 'دعاء أحمد الزبال'],
-    ['SND-2-010', 'أماني حافظ'],
-    ['SND-2-011', 'علياء الصادق الطاهر'],
-    ['SND-2-012', 'نورة إبراهيم تاج السر'],
-    ['SND-2-013', 'محمد منير الطيب علي'],
-    ['SND-2-014', 'محمد أحمد محمد إبراهيم'],
-    ['SND-2-015', 'آلاء إسماعيل صالح بابكر'],
-    ['SND-2-016', 'عبد الرحمن أحمد'],
-    ['SND-2-017', 'عزة طارق عبد القادر'],
-    ['SND-2-018', 'روان عمر أحمد محمد'],
-    ['SND-2-019', 'مثاني علي الطيب'],
-    ['SND-2-020', 'خديجة عاطف بابكر محمد'],
-    ['SND-2-021', 'آلاء محمد محمدعلي محمد'],
-    ['SND-2-022', 'عبدالله وليد'],
-    ['SND-2-023', 'شذى حسن موسى'],
-    ['SND-2-024', 'قبس وهيب ميرغني أحمد'],
-    ['SND-2-025', 'آمال هشام'],
-    ['SND-2-026', 'روان إسماعيل محمدالحسن'],
-    ['SND-2-027', 'أحمد أنور عبد العزيز كيلاني'],
-    ['SND-2-028', 'حمزة محمد حمزة بخيت'],
-    ['SND-2-029', 'محمد عبدالله'],
-    ['SND-2-030', 'رأفة عادل سيدأحمد'],
-    ['SND-2-031', 'قبس غاندي أنور فرح'],
-    ['SND-2-032', 'براءة أحمد صديق يوسف']
-  ];
+  var memberList = [];
+  var byName = {};
+  var membersRequested = false;
 
   function norm(value) {
     return String(value || '')
@@ -50,18 +21,37 @@
       .toLowerCase();
   }
 
-  var byName = {};
-  MEMBERS.forEach(function (member) { byName[norm(member[1])] = member; });
+  function loadMembers() {
+    if (membersRequested) return;
+    membersRequested = true;
+    var script = document.createElement('script');
+    script.src = 'member/members.js?v=20261222a';
+    script.onload = function () {
+      try {
+        var data = (typeof MEMBERS !== 'undefined') ? MEMBERS : null;
+        if (data) {
+          Object.keys(data).forEach(function (code) {
+            var entry = data[code] || {};
+            var member = [entry.code || code, entry.name || '', entry.photo || ''];
+            memberList.push(member);
+            byName[norm(member[1])] = member;
+          });
+        }
+      } catch (error) { /* keep the rest of the extras working */ }
+      run();
+    };
+    document.head.appendChild(script);
+  }
 
   function matchMember(rawName) {
     var name = norm(String(rawName || '').split(/\s[-–—]\s/)[0]);
-    if (!name) return null;
+    if (!name || !memberList.length) return null;
     if (byName[name]) return byName[name];
     var tokens = name.split(' ');
     var best = null;
     var bestScore = 0;
     var tied = false;
-    MEMBERS.forEach(function (member) {
+    memberList.forEach(function (member) {
       var memberTokens = norm(member[1]).split(' ');
       var shared = tokens.filter(function (token) {
         return memberTokens.indexOf(token) !== -1;
@@ -102,7 +92,8 @@
       var member = matchMember(img.alt || img.title);
       if (!member) return;
       var code = member[0];
-      var localSrc = 'member/assets/photos/' + code + '.jpg';
+      var localSrc = member[2] ? 'member/' + member[2].replace(/^\//, '')
+        : 'member/assets/photos/' + code + '.jpg';
       if (img.dataset.sanadLocalPhoto !== code) {
         img.dataset.sanadLocalPhoto = code;
         img.removeAttribute('srcset');
@@ -207,6 +198,7 @@
     window.setTimeout(run, 150);
   }
 
+  loadMembers();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', run);
   } else {
