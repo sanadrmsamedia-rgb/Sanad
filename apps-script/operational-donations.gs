@@ -84,7 +84,7 @@ function recordOperationalDonation_(data) {
       String(data.source || 'website'),
       'pending_verification'
     ]);
-    return reference;
+    try { sendOperationalThankYou_(data, reference); } catch (e) {}    return reference
   } finally {
     lock.releaseLock();
   }
@@ -119,3 +119,29 @@ function operationalDonationsSummary_() {
  *     .setMimeType(ContentService.MimeType.JSON);
  * }
  */
+
+
+/** Email receipt / thank-you for an operational donation. */
+function sendOperationalThankYou_(data, reference) {
+  var email = String(data.email || '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+  var name = String(data.name || '').trim();
+  var amount = (Number(data.amount) || 0) + ' ' + String(data.currency || '');
+  var subject = 'شكراً لتبرعك للرسوم التشغيلية لسند | Thank you for supporting Sanad';
+  var body =
+    (name ? 'مرحباً ' + name + '،\n\n' : 'مرحباً،\n\n') +
+    'شكراً جزيلاً لتبرعك للرسوم التشغيلية لمبادرة سند، ولمساعدتك في تطوير سند واستمرار عملها.\n\n' +
+    'إيصال التبرع:\n' +
+    '- المرجع: ' + reference + '\n' +
+    '- المبلغ: ' + amount + '\n' +
+    '- الغرض: الرسوم التشغيلية\n' +
+    '- الحالة: بانتظار التحقق من التحويل\n\n' +
+    'مساهمتك تساعد على أن تصل تبرعات الرسوم الدراسية إلى الطلاب كاملة.\n\n' +
+    'مع خالص الشكر،\nفريق سند | Sanad\nhttps://sanadrmsa.org/';
+  MailApp.sendEmail({
+    to: email,
+    subject: subject,
+    body: body,
+    name: 'Sanad | سند'
+  });
+}
