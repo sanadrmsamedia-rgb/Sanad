@@ -154,7 +154,7 @@
       var t = translateText(n.nodeValue);
       if (t !== n.nodeValue) n.nodeValue = t;
     });
-    root.querySelectorAll('[alt],[title],[aria-label]').forEach(function (el) {
+    root.querySelectorAll('[data-translate-attr]') /* alt/title/aria-label stay Arabic: member-extras matches cards by Arabic alt text */.forEach(function (el) {
       ['alt', 'title', 'aria-label'].forEach(function (attr) {
         var v = el.getAttribute(attr);
         if (v) el.setAttribute(attr, translateText(v));
