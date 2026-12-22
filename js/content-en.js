@@ -119,7 +119,7 @@
   /* Avatar initials: single Arabic letters transliterated. */
   var LETTERS = {'ا':'A','أ':'A','إ':'I','آ':'A','ب':'B','ت':'T','ث':'Th','ج':'J','ح':'H','خ':'Kh','د':'D','ذ':'Th','ر':'R','ز':'Z','س':'S','ش':'Sh','ص':'S','ض':'D','ط':'T','ظ':'Z','ع':'A','غ':'Gh','ف':'F','ق':'Q','ك':'K','ل':'L','م':'M','ن':'N','ه':'H','و':'W','ي':'Y','ى':'A','ة':'a','ؤ':'W','ئ':'Y'};
 
-  function norm(s) { return s.replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[\u0671\u0622\u0623\u0625]/g, '\u0627'); } var NMAP = {}; Object.keys(MAP).forEach(function (k) { NMAP[norm(k)] = MAP[k]; }); var KEYS = Object.keys(NMAP).sort(function (a, b) { return b.length - a.length; });
+  function norm(s) { return s.replace(/\uFDFD/g, 'بسم الله الرحمن الرحيم').replace(/\uFDF2/g, 'الله').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[\u0671\u0622\u0623\u0625]/g, '\u0627'); } var NMAP = {}; Object.keys(MAP).forEach(function (k) { NMAP[norm(k)] = MAP[k]; }); var KEYS = Object.keys(NMAP).sort(function (a, b) { return b.length - a.length; });
 
   function isEnglish() {
     return (typeof lang !== 'undefined' && lang === 'en') ||
@@ -135,7 +135,7 @@
         return LETTERS[c] || '';
       }).join(''));
     }
-    var out = s.replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[\u0671\u0622\u0623\u0625]/g, '\u0627');
+    var out = norm(s);
     for (var i = 0; i < KEYS.length; i++) {
       if (out.indexOf(KEYS[i]) !== -1) out = out.split(KEYS[i]).join(NMAP[KEYS[i]]);
     }
