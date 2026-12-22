@@ -421,7 +421,7 @@ $("qgo").onclick=function(){var v=$("qcust").value?+$("qcust").value:cur.amt;if(
 
 function renderFaq(){$("faqlist").innerHTML=faqItems().map(function(x){return"<details><summary>"+esc(x[0])+"</summary><p>"+esc(x[1])+"</p></details>"}).join("");
  var ct=t("fcon")+' <a class="ltr" href="mailto:'+esc(CONFIG.EMAIL)+'">'+esc(CONFIG.EMAIL)+'</a> &nbsp;|&nbsp; <a class="ltr" href="https://wa.me/'+CONFIG.PHONE.replace(/\D/g,"")+'">'+esc(CONFIG.PHONE)+"</a>";
- $("fcontact").innerHTML=ct;$("fcontact2").innerHTML=ct}
+ $("fcontact2").innerHTML=ct}
 var ap4=apply;apply=function(){ap4();renderQuick();renderFaq()};
 var SOC={facebook:["فيسبوك","Facebook"],instagram:["إنستغرام","Instagram"],telegram:["تيليجرام","Telegram"],whatsapp:["واتساب","WhatsApp"],x:["إكس","X"],youtube:["يوتيوب","YouTube"],tiktok:["تيك توك","TikTok"]};
 var SOCICO={instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>',x:'<path fill="currentColor" stroke="none" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>',facebook:'<path d="M14 8.5h3V4.5h-3a4 4 0 0 0-4 4v2H7v4h3V21h4v-6.5h3l1-4h-4v-2a.5.5 0 0 1 .5-.5z"/>',telegram:'<path d="M21.5 3.5 2.5 10.8l5.6 2 2 6.2 3.2-3.6 4.6 3.4z"/><path d="m8.1 12.8 8.4-5.6"/>',youtube:'<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>',whatsapp:'<path d="M3 21l1.6-4.6A9 9 0 1 1 8 19.6z"/><path d="M9 9c0 3 3 6 6 6l1.2-1.6-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z" fill="currentColor" stroke="none"/>',tiktok:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.5 2 4 4.5 4.2"/>'};
