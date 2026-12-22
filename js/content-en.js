@@ -127,7 +127,7 @@
   }
 
   function translateText(s) {
-    if (!s || !/[\u0600-\u06FF]/.test(s)) return s;
+    if (!s || !/[\u0600-\u06FF\uFDF2\uFDFD]/.test(s)) return s;
     var trimmed = s.trim();
     /* Whole-node avatar initials, e.g. two Arabic letters. */
     if (trimmed.length <= 3 && /^[\u0600-\u06FF]+$/.test(trimmed)) {
