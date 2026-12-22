@@ -212,3 +212,106 @@
     subtree: true
   });
 })();
+
+
+/* Operational donations tracking.
+   Donations started from the floating button or the operational-fees
+   FAQ are tagged category:'operational' in the existing Apps Script
+   donation request (CONFIG.API_URL in js/app.js). The server side is
+   apps-script/operational-donations.gs: paste it into the existing
+   Sanad Apps Script project and redeploy (see that file). If it is
+   deployed standalone instead, point OPERATIONAL_API_URL at its
+   /exec URL and the tagged copy is sent there as well. */
+(function () {
+  'use strict';
+  var OPERATIONAL_API_URL = '';
+  var FLAG = 'sanadDonationCategory';
+  var SOURCE = 'sanadDonationSource';
+
+  function setOperational(source) {
+    try {
+      sessionStorage.setItem(FLAG, 'operational');
+      sessionStorage.setItem(SOURCE, source);
+    } catch (error) {}
+    window.setTimeout(showChip, 300);
+  }
+  function clearOperational() {
+    try {
+      sessionStorage.removeItem(FLAG);
+      sessionStorage.removeItem(SOURCE);
+    } catch (error) {}
+    var chip = document.getElementById('sanad-operational-chip');
+    if (chip) chip.remove();
+  }
+  function isOperational() {
+    try { return sessionStorage.getItem(FLAG) === 'operational'; }
+    catch (error) { return false; }
+  }
+
+  document.addEventListener('click', function (event) {
+    if (event.target.closest('#sanad-operational-donate')) {
+      setOperational('floating_button');
+    } else if (event.target.closest('#faq-operational button')) {
+      setOperational('faq');
+    }
+  }, true);
+
+  function showChip() {
+    if (!isOperational()) return;
+    var section = document.getElementById('donate');
+    if (!section || document.getElementById('sanad-operational-chip')) return;
+    var english = /^en/i.test(document.documentElement.lang || '');
+    var chip = document.createElement('div');
+    chip.id = 'sanad-operational-chip';
+    chip.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:space-between;' +
+      'background:#fdf0f5;border:1px solid #f3c3d5;color:#7a1f45;border-radius:14px;' +
+      'padding:12px 16px;margin:14px 0;font-weight:700';
+    var label = document.createElement('span');
+    label.textContent = english
+      ? 'This donation will be recorded under operational fees.'
+      : 'سيُسجَّل هذا التبرع ضمن الرسوم التشغيلية.';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = english ? 'Cancel' : 'إلغاء';
+    cancel.style.cssText = 'background:transparent;border:0;color:inherit;font:inherit;' +
+      'font-weight:800;cursor:pointer;text-decoration:underline';
+    cancel.addEventListener('click', clearOperational);
+    chip.appendChild(label);
+    chip.appendChild(cancel);
+    section.insertBefore(chip, section.firstChild);
+  }
+  [800, 2000, 4000].forEach(function (delay) {
+    window.setTimeout(showChip, delay);
+  });
+
+  if (!window.__sanadOperationalFetchWrapped && window.fetch) {
+    window.__sanadOperationalFetchWrapped = true;
+    var originalFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      try {
+        var url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (isOperational() && init && typeof init.body === 'string' &&
+            url.indexOf('script.google.com') !== -1) {
+          var data = JSON.parse(init.body);
+          if (data && data.action === 'donate') {
+            data.category = 'operational';
+            data.purpose = 'operational_fees';
+            data.source = sessionStorage.getItem(SOURCE) || 'website';
+            init = Object.assign({}, init, { body: JSON.stringify(data) });
+            if (OPERATIONAL_API_URL) {
+              originalFetch(OPERATIONAL_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({}, data, {
+                  action: 'operational_donation'
+                }))
+              }).catch(function () {});
+            }
+            clearOperational();
+          }
+        }
+      } catch (error) {}
+      return originalFetch(input, init);
+    };
+  }
+})();
