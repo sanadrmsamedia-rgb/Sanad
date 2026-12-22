@@ -634,9 +634,9 @@
       if (!settings || typeof cApi !== 'function') {
         status.textContent = 'تعذر الحفظ: سجل الدخول كمسؤول أولاً.'; return;
       }
-      settings.memberCards = cards;
+      settings.memberCards = JSON.stringify(cards); try { localStorage.setItem('sanad_memberCards', settings.memberCards); } catch (e) {}
       status.textContent = 'جارٍ الحفظ…';
-      cApi('saveSettings', { settings: settings }).then(function () {
+      cApi('saveSettings', { key: (typeof adkey !== 'undefined' ? adkey : ''), settings: settings }).then(function () {
         status.textContent = doneText;
       }).catch(function () { status.textContent = 'تعذر الحفظ، حاول مرة أخرى.'; });
     }
