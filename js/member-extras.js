@@ -460,10 +460,10 @@
     document.getElementById('sanad-operational-body').innerHTML = english
       ? '<p style="margin:0 0 10px">Operational fees are the costs of running Sanad itself: logistical operations, subscriptions to operational programs, and developing the initiative.</p>' +
         '<p style="margin:0 0 10px">Your contribution helps tuition donations reach students in full, and helps Sanad keep growing.</p>' +
-        '<p style="margin:0">After you complete your donation, you will receive an <strong>email receipt and thank-you message</strong> for helping develop Sanad, so please enter your email address correctly in the donation form.</p>'
+        '<p style="margin:0">You will receive an email confirming receipt of your donation.</p>'
       : '<p style="margin:0 0 10px">الرسوم التشغيلية هي التكاليف اللازمة لتشغيل مبادرة سند واستمرار عملها: التشغيل اللوجستي واشتراك البرامج التشغيلية وتطوير المبادرة.</p>' +
         '<p style="margin:0 0 10px">مساهمتك تساعد على أن تصل تبرعات الرسوم الدراسية إلى الطلاب كاملة، وتساعد سند على الاستمرار والتطور.</p>' +
-        '<p style="margin:0">بعد إتمام تبرعك ستصلك <strong>رسالة بريد إلكتروني بالإيصال والشكر</strong> لمساعدتك في تطوير سند، لذا يرجى إدخال بريدك الإلكتروني بشكل صحيح في نموذج التبرع.</p>';
+        '<p style="margin:0">سيصلك بريد إلكتروني بوصول التبرع للتأكد.</p>';
     document.getElementById('sanad-operational-continue').textContent = english
       ? 'Continue to donate' : 'متابعة التبرع';
     document.getElementById('sanad-operational-cancel').textContent = english
