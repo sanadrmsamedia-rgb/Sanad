@@ -315,3 +315,31 @@
     };
   }
 })();
+
+
+/* Operational button as a small side tab on the right edge
+   (Ehsan-style quick donate), expanding on hover/focus, so it
+   never covers the bottom navigation or page content. */
+(function () {
+  var style = document.createElement('style');
+  style.textContent =
+    '#sanad-operational-donate{' +
+    'bottom:auto!important;inset-inline-end:auto!important;' +
+    'right:0!important;top:50%!important;' +
+    'transform:translateY(-50%)!important;' +
+    'writing-mode:vertical-rl!important;' +
+    'padding:14px 7px!important;font-size:12.5px!important;' +
+    'line-height:1.25!important;letter-spacing:.02em;' +
+    'border-radius:14px 0 0 14px!important;' +
+    'box-shadow:-4px 6px 18px rgba(160,40,90,.30)!important;' +
+    'transition:padding .22s ease,background .22s ease,transform .22s ease}' +
+    '#sanad-operational-donate:hover,' +
+    '#sanad-operational-donate:focus-visible{' +
+    'padding:20px 13px!important;background:#c94a76!important;' +
+    'transform:translateY(-50%) scale(1.06)!important}' +
+    '@media (max-width:640px){' +
+    '#sanad-operational-donate{padding:12px 6px!important;font-size:12px!important}' +
+    '#sanad-operational-donate:hover,#sanad-operational-donate:focus-visible{' +
+    'padding:16px 11px!important}}';
+  document.head.appendChild(style);
+})();
