@@ -56,12 +56,12 @@
       var shared = tokens.filter(function (token) {
         return memberTokens.indexOf(token) !== -1;
       }).length;
-      var score = shared / Math.max(tokens.length, memberTokens.length);
-      if (shared >= 2 && score > bestScore) {
+      var compact = name.replace(/ /g, ''); var memberCompact = norm(member[1]).replace(/ /g, ''); var minLen = Math.min(tokens.length, memberTokens.length); var isPrefix = minLen >= 2 && Math.abs(tokens.length - memberTokens.length) <= 1 && tokens.slice(0, minLen).join(' ') === memberTokens.slice(0, minLen).join(' '); var score = compact === memberCompact ? 1 : (isPrefix ? 0.9 : 0); /* exact/prefix only: fuzzy shared-token matching mixed cycle1 people into cycle2 cards/photos */
+      if (score > 0 && score > bestScore) {
         best = member;
         bestScore = score;
         tied = false;
-      } else if (shared >= 2 && score === bestScore) {
+      } else if (score > 0 && score === bestScore) {
         tied = true;
       }
     });
@@ -88,7 +88,7 @@
   }
 
   function applyCommitteePhotos() {
-    document.querySelectorAll('img').forEach(function (img) {
+    var firstRoundHead = null; document.querySelectorAll('summary,button,h2,h3,h4').forEach(function (el) { var t = el.textContent || ''; if (!firstRoundHead && (/first round/i.test(t) || t.indexOf('الدورة الأولى') !== -1)) firstRoundHead = el; }); var inAdmin = /admin/.test(location.hash || ''); document.querySelectorAll('img').forEach(function (img) { var altName = norm(img.alt || img.title || ''); var wrongPhoto = (altName === norm('ترتيل أحمد عبدالله') && (img.src || '').indexOf('1V4fHkS3b4KQ9C0eU4YJgP8XWZyFh1q') !== -1) || ((altName === norm('محمد أسامة محمد عبدالله') || altName === norm('إيمان محمد حسن آدم')) && /SND-2-/.test(img.src || '')); if (wrongPhoto) { img.style.display = 'none'; var hasInit = false; if (img.parentElement) { Array.prototype.forEach.call(img.parentElement.children, function (child) { if (child !== img && (child.textContent || '').trim().length <= 4 && (child.textContent || '').trim()) { child.style.display = ''; hasInit = true; } }); if (!hasInit) { var sp = document.createElement('span'); sp.textContent = (img.alt || '?').trim().charAt(0); sp.style.cssText = 'display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-weight:700'; img.parentElement.appendChild(sp); } } return; } if (inAdmin) return; if (firstRoundHead && (firstRoundHead.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING)) return; /* cycle1 has no member cards/links; only cycle2 above the first-round heading gets SND-2 cards */
       var member = matchMember(img.alt || img.title);
       if (!member) return;
       var code = member[0];
@@ -529,8 +529,8 @@
       var prefix = 0;
       while (prefix < tokens.length && prefix < mt.length && tokens[prefix] === mt[prefix]) prefix++;
       var score = shared / Math.max(tokens.length, mt.length) + (prefix >= 2 ? prefix : 0);
-      if (shared >= 2 && score > bestScore) { best = member; bestScore = score; tied = false; }
-      else if (shared >= 2 && score === bestScore && best && best[0] !== member[0]) tied = true;
+      if (score > 0 && score > bestScore) { best = member; bestScore = score; tied = false; }
+      else if (score > 0 && score === bestScore && best && best[0] !== member[0]) tied = true;
     });
     return tied ? null : best;
   }
