@@ -528,7 +528,7 @@
       var shared = tokens.filter(function (t) { return mt.indexOf(t) !== -1; }).length;
       var prefix = 0;
       while (prefix < tokens.length && prefix < mt.length && tokens[prefix] === mt[prefix]) prefix++;
-      var score = shared / Math.max(tokens.length, mt.length) + (prefix >= 2 ? prefix : 0);
+      var score = (name.replace(/ /g, '') === norm(member[1]).replace(/ /g, '')) ? 99 : ((prefix >= 2 && prefix === Math.min(tokens.length, mt.length) && Math.abs(tokens.length - mt.length) <= 1) ? 50 + prefix : 0); /* exact/prefix only, no fuzzy cycle mixing */
       if (score > 0 && score > bestScore) { best = member; bestScore = score; tied = false; }
       else if (score > 0 && score === bestScore && best && best[0] !== member[0]) tied = true;
     });
@@ -538,7 +538,7 @@
     if (!members.length) collect();
     if (!members.length || !event.target.closest) return;
     if (event.target.closest('#adbody, a, button, input, select, textarea, label')) return;
-    var img = event.target.closest('img');
+    var firstHead = null; document.querySelectorAll('summary,button,h2,h3,h4').forEach(function (el) { var t = el.textContent || ''; if (!firstHead && (/first round/i.test(t) || t.indexOf('الدورة الأولى') !== -1)) firstHead = el; }); if (firstHead && (firstHead.compareDocumentPosition(event.target) & Node.DOCUMENT_POSITION_FOLLOWING)) return; /* cycle1: no card clicks */ var img = event.target.closest('img');
     var member = img ? match(img.alt) : null;
     if (!member) {
       var card = event.target.closest('[class*="committee" i],[class*="team" i],[class*="person" i],[class*="card" i]');
