@@ -92,7 +92,7 @@
       var member = matchMember(img.alt || img.title);
       if (!member) return;
       var code = member[0];
-      var localSrc = member[2] ? 'member/' + member[2].replace(/^\//, '')
+      var localSrc = member[2] ? (/^https?:\/\//.test(member[2]) ? member[2] : 'member/' + member[2].replace(/^\//, ''))
         : 'member/assets/photos/' + code + '.jpg';
       if (img.dataset.sanadLocalPhoto !== code) {
         img.dataset.sanadLocalPhoto = code;
