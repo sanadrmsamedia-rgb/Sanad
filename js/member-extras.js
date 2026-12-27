@@ -130,7 +130,7 @@
   }
 
   function linkCommitteeNames() { memberList.forEach(function (member) { var code = member[0]; var name = norm(member[1]); document.querySelectorAll('div, span, p, li, article').forEach(function (el) { if (el.querySelector('img') || norm(el.textContent).length > 90) return; var leafText = norm(el.textContent); if (leafText.indexOf(name) !== 0 || leafText.indexOf('دفعه') === -1) return; var card = el; for (var depth = 0; depth < 5 && card.parentElement; depth++) { var parent = card.parentElement; var text = norm(parent.textContent); if (text.indexOf(name) === -1 || text.length > 300) break; card = parent; } if (card.dataset.sanadCardCode !== code) { card.dataset.sanadCardCode = code; card.style.cursor = 'pointer'; card.title = isEnglish() ? 'View member card' : 'عرض بطاقة العضو'; card.addEventListener('click', function (event) { if (event.target.closest('a, button, input, select, textarea')) return; window.location.href = '/member/?code=' + encodeURIComponent(code); }); } }); }); } function applyFloatingButton() {
-    function applyFloatingButton() { var button = document.getElementById('sanad-operational-donate');
+    } function applyFloatingButton() { var button = document.getElementById('sanad-operational-donate');
     if (!button) {
       button = document.createElement('button');
       button.id = 'sanad-operational-donate';
@@ -544,7 +544,7 @@
       var card = event.target.closest('[class*="committee" i],[class*="team" i],[class*="person" i],[class*="card" i]');
       if (card && card.querySelectorAll('img').length <= 1) {
         member = match(card.querySelector('img') ? card.querySelector('img').alt : '') ||
-          match((card.textContent || '').trim().slice(0, 80)); } if (!member) { var targetText = (event.target.textContent || '').trim(); if (targetText.indexOf('دفعة') !== -1) member = matchMember(targetText); } if (false) {);
+          match((card.textContent || '').trim().slice(0, 80)); } if (!member) { var targetText = (event.target.textContent || '').trim(); if (targetText.indexOf('دفعة') !== -1) member = match(targetText); } if (false) {);
       }
     }
     if (!member) return;
