@@ -544,7 +544,7 @@
       var card = event.target.closest('[class*="committee" i],[class*="team" i],[class*="person" i],[class*="card" i]');
       if (card && card.querySelectorAll('img').length <= 1) {
         member = match(card.querySelector('img') ? card.querySelector('img').alt : '') ||
-          match((card.textContent || '').trim().slice(0, 80));
+          match((card.textContent || '').trim().slice(0, 80)); } if (!member) { var targetText = (event.target.textContent || '').trim(); if (targetText.indexOf('دفعة') !== -1) member = match(targetText); } if (false) {);
       }
     }
     if (!member) return;
