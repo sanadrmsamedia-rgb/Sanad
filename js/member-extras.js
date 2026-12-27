@@ -25,7 +25,7 @@
     if (membersRequested) return;
     membersRequested = true;
     var script = document.createElement('script');
-    script.src = 'member/members.js?v=20261227';
+    script.src = 'member/members.js?v=20261227c';
     script.onload = function () {
       try {
         var data = (typeof MEMBERS !== 'undefined') ? MEMBERS : null;
@@ -129,7 +129,7 @@
     });
   }
 
-  members.forEach(function (member) { var code = member[0]; var name = norm(member[1]); document.querySelectorAll('div, span, p, li, article').forEach(function (el) { if (el.children.length) return; if (norm(el.textContent).indexOf(name) !== 0) return; var card = el; for (var depth = 0; depth < 5 && card.parentElement; depth++) { var parent = card.parentElement; var text = norm(parent.textContent); if (text.indexOf(name) === -1 || text.length > 300) break; card = parent; } if (card.dataset.sanadCardCode !== code) { card.dataset.sanadCardCode = code; card.style.cursor = 'pointer'; card.title = isEnglish() ? 'View member card' : 'عرض بطاقة العضو'; card.addEventListener('click', function (event) { if (event.target.closest('a, button, input, select, textarea')) return; window.location.href = '/member/?code=' + encodeURIComponent(code); }); } }); });   }    function applyFloatingButton() {
+  memberList.forEach(function (member) { var code = member[0]; var name = norm(member[1]); document.querySelectorAll('div, span, p, li, article').forEach(function (el) { if (el.children.length) return; if (norm(el.textContent).indexOf(name) !== 0) return; var card = el; for (var depth = 0; depth < 5 && card.parentElement; depth++) { var parent = card.parentElement; var text = norm(parent.textContent); if (text.indexOf(name) === -1 || text.length > 300) break; card = parent; } if (card.dataset.sanadCardCode !== code) { card.dataset.sanadCardCode = code; card.style.cursor = 'pointer'; card.title = isEnglish() ? 'View member card' : 'عرض بطاقة العضو'; card.addEventListener('click', function (event) { if (event.target.closest('a, button, input, select, textarea')) return; window.location.href = '/member/?code=' + encodeURIComponent(code); }); } }); });   }    function applyFloatingButton() {
     var button = document.getElementById('sanad-operational-donate');
     if (!button) {
       button = document.createElement('button');
@@ -689,7 +689,7 @@
   function runAdmin() { buildAdmin(); collapsible(); }
   if (!collect()) {
     var script = document.createElement('script');
-    script.src = 'member/members.js?v=20261227';
+    script.src = 'member/members.js?v=20261227c';
     script.onload = runAdmin;
     document.head.appendChild(script);
   }
