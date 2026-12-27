@@ -188,7 +188,7 @@
   var scheduled = false;
   function run() {
     scheduled = false;
-    applyCommitteePhotos(); fixAvatars(); linkCommitteeNames();
+    try{fixAvatars();}catch(e){} try{linkCommitteeNames();}catch(e){} try{applyCommitteePhotos();}catch(e){}
     applyFloatingButton();
     applyFaq();
   }
