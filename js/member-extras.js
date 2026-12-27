@@ -542,8 +542,8 @@
     var member = img ? match(img.alt) : null;
     if (!member) {
       var card = event.target.closest('[class*="committee" i],[class*="team" i],[class*="person" i],[class*="card" i]');
-      if (card && card.querySelectorAll('img').length === 1) {
-        member = match(card.querySelector('img').alt) ||
+      if (card && card.querySelectorAll('img').length <= 1) {
+        member = match(card.querySelector('img') ? card.querySelector('img').alt : '') ||
           match((card.textContent || '').trim().slice(0, 80));
       }
     }
