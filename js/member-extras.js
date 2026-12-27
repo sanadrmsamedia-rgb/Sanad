@@ -25,7 +25,7 @@
     if (membersRequested) return;
     membersRequested = true;
     var script = document.createElement('script');
-    script.src = 'member/members.js?v=20261227c';
+    script.src = 'member/members.js?v=20261227d';
     script.onload = function () {
       try {
         var data = (typeof MEMBERS !== 'undefined') ? MEMBERS : null;
@@ -129,7 +129,7 @@
     });
   }
 
-  function linkCommitteeNames() { memberList.forEach(function (member) { var code = member[0]; var name = norm(member[1]); document.querySelectorAll('div, span, p, li, article').forEach(function (el) { if (el.querySelector('img') || norm(el.textContent).length > 90) return; var leafText = norm(el.textContent); if (leafText.indexOf(name) !== 0 || leafText.indexOf('دفعه') === -1) return; var card = el; for (var depth = 0; depth < 5 && card.parentElement; depth++) { var parent = card.parentElement; var text = norm(parent.textContent); if (text.indexOf(name) === -1 || text.length > 300) break; card = parent; } if (card.dataset.sanadCardCode !== code) { card.dataset.sanadCardCode = code; card.style.cursor = 'pointer'; card.title = isEnglish() ? 'View member card' : 'عرض بطاقة العضو'; card.addEventListener('click', function (event) { if (event.target.closest('a, button, input, select, textarea')) return; window.location.href = '/member/?code=' + encodeURIComponent(code); }); } }); }); } function applyFloatingButton() {
+  function fixAvatars() { var boy = 'member/assets/photos/SND-2-022.jpg'; document.querySelectorAll('img[alt]').forEach(function (img) { if ((img.alt || '').indexOf('محمد عماد') === 0 && img.getAttribute('src') !== boy) img.src = boy; }); document.querySelectorAll('div, span').forEach(function (el) { if (el.children.length || (el.textContent || '').trim() !== 'م') return; var parent = el.parentElement; if (!parent || (parent.textContent || '').indexOf('مبتغى صفاء الدين محمدين') === -1) return; var img = document.createElement('img'); img.src = boy; img.alt = 'مبتغى صفاء الدين محمدين - دفعة ٢١'; img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover'; img.style.borderRadius = '50%'; el.replaceWith(img); }); } function linkCommitteeNames() { memberList.forEach(function (member) { var code = member[0]; var name = norm(member[1]); document.querySelectorAll('div, span, p, li, article').forEach(function (el) { if (el.querySelector('img') || norm(el.textContent).length > 90) return; var leafText = norm(el.textContent); if (leafText.indexOf(name) !== 0 || leafText.indexOf('دفعه') === -1) return; var card = el; for (var depth = 0; depth < 5 && card.parentElement; depth++) { var parent = card.parentElement; var text = norm(parent.textContent); if (text.indexOf(name) === -1 || text.length > 300) break; card = parent; } if (card.dataset.sanadCardCode !== code) { card.dataset.sanadCardCode = code; card.style.cursor = 'pointer'; card.title = isEnglish() ? 'View member card' : 'عرض بطاقة العضو'; card.addEventListener('click', function (event) { if (event.target.closest('a, button, input, select, textarea')) return; window.location.href = '/member/?code=' + encodeURIComponent(code); }); } }); }); } function applyFloatingButton() {
     } function applyFloatingButton() { var button = document.getElementById('sanad-operational-donate');
     if (!button) {
       button = document.createElement('button');
@@ -188,7 +188,7 @@
   var scheduled = false;
   function run() {
     scheduled = false;
-    applyCommitteePhotos(); linkCommitteeNames();
+    applyCommitteePhotos(); fixAvatars();
     applyFloatingButton();
     applyFaq();
   }
@@ -689,7 +689,7 @@
   function runAdmin() { buildAdmin(); collapsible(); }
   if (!collect()) {
     var script = document.createElement('script');
-    script.src = 'member/members.js?v=20261227c';
+    script.src = 'member/members.js?v=20261227d';
     script.onload = runAdmin;
     document.head.appendChild(script);
   }
