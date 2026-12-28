@@ -7,7 +7,7 @@ var CONFIG={
  GOOGLE_CLIENT_ID: "26936922583-pq3jdko9raodhs4vjk53r0lgm9bh7275.apps.googleusercontent.com",
                  /* optional: Google sign-in client ID. Leave empty to hide the Google button */                          /* paste your Apps Script link that ends in /exec (a /dev link will not work). Empty = demo mode */
  PAY:[                                 /* payment methods shown to donors */
-  {en:"Bankak",ar:"بنكك",account:"2654810",holder:"محمد آدم سبيل"},
+  {en:"Bankak",ar:"بنكك",account:"2938718",holder:"رأفة عادل سيداحمد"},
   {en:"Fawry",ar:"فوري",account:"51558221",holder:"آلاء علي عبود"}
  ],
  EMAIL:"sanad.rmsa.media@gmail.com",
