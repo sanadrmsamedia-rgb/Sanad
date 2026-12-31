@@ -57,3 +57,6 @@ html[data-theme=dark] #fri,html[data-theme=dark] #fri *{color:#ffffff!important}
 html[data-theme=dark] main div{background-color:#241c3a!important}
 html[data-theme=dark] #fri,html[data-theme=dark] #fri div{background-color:transparent!important}
 html[data-theme=dark] header div{background-color:transparent!important}
+
+html[data-theme=dark] main li,html[data-theme=dark] main section{background-color:#241c3a!important}
+html[data-theme=dark] #fri{background-color:transparent!important}
