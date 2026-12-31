@@ -417,3 +417,31 @@ function fridayBg(){var img=document.querySelector('#fri img.frq,img.frq');
 function boot(){themeCircle();operational();watchDonationSuccess();fridayBg()}
 boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
  setTimeout(function(){p=false;boot()},500)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true})})();
+
+/* Friday share card preview/download/share on Quran-stand background */
+(function(){function boot(){var bg=document.querySelector('#fri img.frq,img.frq');if(!bg)return;
+ document.querySelectorAll('dialog img').forEach(function(im){
+  if(im.dataset.jan1Fri||!im.src||im===bg)return;
+  var dlg=im.closest('dialog');if(!dlg||dlg.textContent.indexOf('بطاقة المشاركة')<0)return;
+  im.dataset.jan1Fri='1';var card=new Image();
+  card.onload=function(){var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
+   var x=c.getContext('2d');var b=new Image();
+   b.onload=function(){var s=Math.max(W/b.width,H/b.height);
+    x.drawImage(b,(W-b.width*s)/2,(H-b.height*s)/2,b.width*s,b.height*s);
+    x.fillStyle='rgba(43,25,80,.45)';x.fillRect(0,0,W,H);
+    var m=54;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=36;
+    x.drawImage(card,m,m,W-2*m,H-2*m);
+    var url=c.toDataURL('image/png');im.src=url;im.dataset.jan1Url=url};
+   b.src=bg.src};card.src=im.src})}
+ document.addEventListener('click',function(e){var btn=e.target.closest&&e.target.closest('button');
+  if(!btn)return;var dlg=btn.closest('dialog');if(!dlg)return;
+  var im=dlg.querySelector('img[data-jan1-url]');if(!im)return;
+  if(btn.textContent.indexOf('تنزيل')>-1){e.preventDefault();e.stopImmediatePropagation();
+   var a=document.createElement('a');a.download='sanad-friday.png';a.href=im.dataset.jan1Url;a.click()}
+  else if(btn.textContent.indexOf('مشاركة الصورة')>-1&&navigator.canShare){
+   e.preventDefault();e.stopImmediatePropagation();
+   fetch(im.dataset.jan1Url).then(function(r){return r.blob()}).then(function(blob){
+    var f=new File([blob],'sanad-friday.png',{type:'image/png'});
+    if(navigator.canShare({files:[f]}))navigator.share({files:[f],title:'صدقة الجمعة — سند'})})}},true);
+ boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
+  setTimeout(function(){p=false;boot()},500)}).observe(document.documentElement,{childList:true,subtree:true})})();
