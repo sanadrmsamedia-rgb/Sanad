@@ -326,3 +326,16 @@ boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
  setTimeout(function(){document.querySelectorAll('summary').forEach(function(s){
   if(s.textContent.indexOf(label)>-1){var d=s.closest('details');if(d)d.open=true;
    s.scrollIntoView({behavior:'smooth',block:'start'})}})},150)},true)})();
+
+/* patch2: open chosen cycle disclosure (custom element) */
+(function(){document.addEventListener('change',function(e){
+ if(!e.target.classList||!e.target.classList.contains('committee-select'))return;
+ var v=e.target.value;if(v!=='cycle1'&&v!=='cycle2')return;
+ var label='اللجنة المنظمة ل'+(v==='cycle1'?'لدورة الأولى':'لدورة الثانية');
+ setTimeout(function(){var els=document.querySelectorAll('summary,button,[role=button],[aria-expanded],details,div');
+  for(var i=0;i<els.length;i++){var el=els[i];
+   if(el.textContent.indexOf(label)>-1&&el.textContent.length<80){
+    var d=el.closest('details');if(d)d.open=true;
+    if(el.getAttribute('aria-expanded')==='false')el.click();
+    else if(el.tagName==='SUMMARY'&&d&&!d.open)el.click();
+    el.scrollIntoView({behavior:'smooth',block:'start'});break}}},250)},true)})();
