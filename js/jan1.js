@@ -317,3 +317,12 @@ var pending=false;new MutationObserver(function(){if(pending)return;pending=true
 }
 boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
  setTimeout(function(){p=false;boot()},500)}).observe(document.documentElement,{childList:true,subtree:true})})();
+
+/* patch: committee dropdown opens the chosen cycle */
+(function(){document.addEventListener('change',function(e){
+ if(!e.target.classList||!e.target.classList.contains('committee-select'))return;
+ var v=e.target.value;if(v!=='cycle1'&&v!=='cycle2')return;
+ var label=v==='cycle1'?'الدورة الأولى':'الدورة الثانية';
+ setTimeout(function(){document.querySelectorAll('summary').forEach(function(s){
+  if(s.textContent.indexOf(label)>-1){var d=s.closest('details');if(d)d.open=true;
+   s.scrollIntoView({behavior:'smooth',block:'start'})}})},150)},true)})();
