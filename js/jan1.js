@@ -339,3 +339,81 @@ boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
     if(el.getAttribute('aria-expanded')==='false')el.click();
     else if(el.tagName==='SUMMARY'&&d&&!d.open)el.click();
     el.scrollIntoView({behavior:'smooth',block:'start'});break}}},250)},true)})();
+
+/* Jan 1 follow-up: theme circle, operational box, gift after donation, Friday Quran bg */
+(function(){
+function esc(s){return String(s||'').replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function themeCircle(){var b=document.querySelector('.theme-toggle');if(b&&b.textContent)b.textContent=''}
+function operational(){var old=document.getElementById('sanad-operational-donate');
+ if(old){old.style.display='flex';old.style.visibility='visible';old.style.opacity='1';return}
+ if(document.querySelector('.jan1-op-tab'))return;
+ var b=document.createElement('button');b.type='button';b.className='jan1-op-tab';
+ b.textContent='التبرعات التشغيلية';b.setAttribute('aria-label','التبرعات التشغيلية');
+ b.onclick=function(){var m=document.createElement('div');m.className='jan1-modal';
+  m.innerHTML='<div class="jan1-modal-box"><h3>التبرعات التشغيلية</h3>'
+   +'<p>تبرعك التشغيلي يساعد في تغطية الرسوم الإدارية والتشغيلية للمبادرة حتى يصل تبرع الطلاب كاملًا إلى مستحقيه.</p>'
+   +'<div class="jan1-row"><button type="button" class="jan1-chip op-go">متابعة التبرع</button>'
+   +'<button type="button" class="jan1-chip op-close">إغلاق</button></div></div>';
+  document.body.appendChild(m);
+  m.querySelector('.op-close').onclick=function(){m.remove()};
+  m.addEventListener('click',function(e){if(e.target===m)m.remove()});
+  m.querySelector('.op-go').onclick=function(){m.remove();
+   var tab=[].slice.call(document.querySelectorAll('button,a')).filter(function(x){return x.textContent.trim()==='تبرع'})[0];
+   if(tab)tab.click();
+   setTimeout(function(){var s=document.querySelector('#donate select,select');
+    if(s){for(var i=0;i<s.options.length;i++){if(s.options[i].text.indexOf('تشغيل')>-1){s.selectedIndex=i;
+     s.dispatchEvent(new Event('change',{bubbles:true}));break}}}},400)}};
+ document.body.appendChild(b)}
+/* gift certificate created & formatted AFTER a successful donation */
+var giftSnapshot=null,giftShown=false;
+document.addEventListener('click',function(e){var on=document.getElementById('gift_on');
+ if(on&&on.checked){var to=document.getElementById('gift_to');
+  giftSnapshot={to:to?to.value:'',gift:JSON.parse(JSON.stringify(window.__jan1.gift))};giftShown=false}},true);
+function showGiftAfterDonation(){if(giftShown||!giftSnapshot)return;giftShown=true;
+ var g=giftSnapshot.gift,BGS={rose:'linear-gradient(160deg,#fff5f8,#fbe6ee)',violet:'linear-gradient(160deg,#f6f0ff,#e7dcfb)',
+  mint:'linear-gradient(160deg,#f2fbf6,#dff3e8)',sand:'linear-gradient(160deg,#fffaf0,#f7ead2)',night:'linear-gradient(160deg,#2b2140,#171226)'};
+ var m=document.createElement('div');m.className='jan1-modal';
+ m.innerHTML='<div class="jan1-modal-box"><h3>تم تبرعك، تقبله الله</h3><p>هذه رسالة المحب منسقة جاهزة للإرسال:</p>'
+  +'<div class="gift-cert shape-'+g.shape+'" style="background:'+BGS[g.bg]+';--cert:'+g.color
+  +';color:'+(g.bg==='night'?'#f4eefc':'#2b2140')+'">'
+  +'<div>سند | Sanad</div><h3>شهادة إهداء</h3><div>إلى: <strong>'+esc(giftSnapshot.to||'من نحب')+'</strong></div>'
+  +'<p class="cert-msg">'+esc(g.message||'تبرعنا عنكم صدقةً جارية، تقبلها الله.')+'</p>'
+  +'<div>من: <strong>'+(g.anonymous?'فاعل خير':'محبّ لكم')+'</strong></div></div>'
+  +'<div class="jan1-row" style="margin-top:12px"><button type="button" class="jan1-chip gc-dl">تحميل الشهادة</button>'
+  +'<button type="button" class="jan1-chip gc-share">مشاركة الشهادة</button>'
+  +'<button type="button" class="jan1-chip gc-close">إغلاق</button></div></div>';
+ document.body.appendChild(m);
+ function canvas(){var c=document.createElement('canvas');c.width=1200;c.height=800;var x=c.getContext('2d');
+  x.fillStyle=g.bg==='night'?'#241b38':'#fff5f8';x.fillRect(0,0,1200,800);x.strokeStyle=g.color;x.lineWidth=10;
+  x.strokeRect(40,40,1120,720);x.textAlign='center';x.fillStyle=g.color;x.font='bold 54px sans-serif';
+  x.fillText('شهادة إهداء — سند',600,150);x.fillStyle=g.bg==='night'?'#f4eefc':'#2b2140';x.font='36px sans-serif';
+  [('إلى: '+(giftSnapshot.to||'من نحب'))].concat((g.message||'').split('\n'))
+   .concat(['من: '+(g.anonymous?'فاعل خير':'محبّ لكم')]).slice(0,9)
+   .forEach(function(l,i){x.fillText(l,600,260+i*58)});return c}
+ m.querySelector('.gc-close').onclick=function(){m.remove()};
+ m.querySelector('.gc-dl').onclick=function(){var a=document.createElement('a');
+  a.download='sanad-gift-certificate.png';a.href=canvas().toDataURL('image/png');a.click()};
+ m.querySelector('.gc-share').onclick=function(){canvas().toBlob(function(blob){
+  var f=new File([blob],'sanad-gift-certificate.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'شهادة إهداء سند'});
+  else if(navigator.share)navigator.share({title:'شهادة إهداء سند',url:location.href})})}}
+function watchDonationSuccess(){var done=document.getElementById('rdone');
+ if(done&&!done.classList.contains('hide')&&done.offsetParent!==null)showGiftAfterDonation();
+ var t=document.body?document.body.innerText:'';
+ if(giftSnapshot&&/تم استلام تبرعك|تم إرسال تبرعك|شكرًا لتبرعك|شكرا لتبرعك/.test(t))showGiftAfterDonation()}
+/* Friday charity share card on the same Quran-stand background as the banner */
+function fridayBg(){var img=document.querySelector('#fri img.frq,img.frq');
+ document.querySelectorAll('canvas').forEach(function(cv){if(cv.dataset.jan1Fri)return;
+  var host=cv.closest('div');var label=host?host.parentElement.textContent:'';
+  if(!img||label.indexOf('صدقة الجمعة')<0)return;cv.dataset.jan1Fri='1';
+  var copy=document.createElement('canvas');copy.width=cv.width;copy.height=cv.height;
+  copy.getContext('2d').drawImage(cv,0,0);
+  var bg=new Image();bg.onload=function(){var x=cv.getContext('2d');
+   var s=Math.max(cv.width/bg.width,cv.height/bg.height);
+   x.drawImage(bg,(cv.width-bg.width*s)/2,(cv.height-bg.height*s)/2,bg.width*s,bg.height*s);
+   x.fillStyle='rgba(43,25,80,.45)';x.fillRect(0,0,cv.width,cv.height);
+   var m=54;x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=36;
+   x.drawImage(copy,m,m,cv.width-2*m,cv.height-2*m)};bg.src=img.src})}
+function boot(){themeCircle();operational();watchDonationSuccess();fridayBg()}
+boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
+ setTimeout(function(){p=false;boot()},500)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true})})();
