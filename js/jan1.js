@@ -1,0 +1,223 @@
+/* Sanad Jan 1 updates: theme, duplicate guard, recurring WhatsApp/reminder,
+   gift certificate designer, sharing, committee dropdown, avatar fix. */
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var norm=function(s){return String(s||'').replace(/\s+/g,' ').trim()};
+window.__jan1={whatsapp:'',reminderChannel:'email',reminderTiming:'day-before',gift:{shape:'arch',bg:'rose',color:'#67439f',anonymous:false,message:''}};
+
+/* ---------- white / dark site theme ---------- */
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sanad-theme',t)}catch(e){}
+ var b=$('.theme-toggle');if(b){b.textContent=t==='dark'?'☀️ أبيض':'🌙 ليلي';b.setAttribute('aria-pressed',t==='dark')}}
+(function(){var saved=null;try{saved=localStorage.getItem('sanad-theme')}catch(e){}
+ applyTheme(saved||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})();
+function addThemeToggle(){if($('.theme-toggle'))return;var host=$('header .actions')||$('header')||document.body;
+ var b=document.createElement('button');b.type='button';b.className='theme-toggle';b.setAttribute('aria-label','تبديل المظهر الأبيض والليلي');
+ b.onclick=function(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};
+ host.appendChild(b);applyTheme(document.documentElement.getAttribute('data-theme')||'light')}
+
+/* ---------- duplicate prevention + extra fields on submissions ---------- */
+var sent={};
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+function fingerprint(obj){var o={};Object.keys(obj||{}).sort().forEach(function(k){
+ if(/time|date|timestamp|clientRequestId|requestId|nonce/i.test(k))return;
+ var v=obj[k];if(typeof v==='string'&&v.length>400)v=v.slice(0,120)+':'+v.length;o[k]=v});return hash(JSON.stringify(o))}
+function extras(){var j=window.__jan1;return{whatsapp:j.whatsapp||'',reminderChannel:j.reminderChannel,reminderTiming:j.reminderTiming,
+ giftDesign:JSON.stringify(j.gift),giftAnonymous:j.gift.anonymous?'1':'',theme:document.documentElement.getAttribute('data-theme')||'light'}}
+var origFetch=window.fetch;
+if(origFetch&&!window.__jan1Fetch){window.__jan1Fetch=true;window.fetch=function(input,init){
+ try{var url=typeof input==='string'?input:(input&&input.url)||'';var method=((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
+ if(method==='POST'&&init&&init.body&&(url.indexOf('script.google')>-1||url.indexOf('googleusercontent')>-1)){
+  var body=init.body,obj=null,isJson=false;
+  if(typeof body==='string'){try{obj=JSON.parse(body);isJson=true}catch(e){obj={};new URLSearchParams(body).forEach(function(v,k){obj[k]=v})}}
+  else if(body instanceof URLSearchParams){obj={};body.forEach(function(v,k){obj[k]=v})}
+  else if(window.FormData&&body instanceof FormData){obj={};body.forEach(function(v,k){obj[k]=typeof v==='string'?v:(v&&v.name?('file:'+v.name+':'+v.size):'')})}
+  if(obj){var action=String(obj.action||obj.type||'submit');
+   var mutating=/donat|pledge|recurr|gift|submit|register|join|contact|news|member/i.test(action)||!!obj.amount||!!obj.email;
+   if(mutating){var ex=extras();Object.keys(ex).forEach(function(k){if(obj[k]==null||obj[k]==='')obj[k]=ex[k]});
+    var key=action+':'+fingerprint(obj);obj.clientRequestId='sanad-'+key;
+    var prev=sent[key],now=Date.now();
+    if(prev&&(prev.pending||now-prev.at<10*60*1000)){alert('تم استلام هذا الطلب من قبل، ولن يتم إرساله مرة أخرى منعًا للتكرار.');
+     return Promise.reject(new Error('duplicate-submission-blocked'))}
+    sent[key]={at:now,pending:true};
+    if(isJson)init.body=JSON.stringify(obj);
+    else if(body instanceof URLSearchParams){Object.keys(ex).forEach(function(k){body.set(k,ex[k])});body.set('clientRequestId',obj.clientRequestId)}
+    else if(window.FormData&&body instanceof FormData){Object.keys(ex).forEach(function(k){body.set(k,ex[k])});body.set('clientRequestId',obj.clientRequestId)}
+    else init.body=new URLSearchParams(obj).toString();
+    return origFetch.call(this,input,init).then(function(r){sent[key].pending=false;return r},function(err){delete sent[key];throw err});
+   }}} }catch(e){if(e&&e.message==='duplicate-submission-blocked')throw e}
+ return origFetch.apply(this,arguments)}}
+/* disable submit buttons briefly after click (double-tap guard) */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[type=submit],input[type=submit]');
+ if(!b||b.dataset.jan1Lock)return;b.dataset.jan1Lock='1';var old=b.disabled;
+ setTimeout(function(){b.disabled=true},0);setTimeout(function(){b.disabled=old;delete b.dataset.jan1Lock},4000)},true);
+
+/* hide exact duplicate cards/rows rendered twice */
+function dedupeRendered(){['.news-card','article','tr','#impactList > *','#donorList > *'].forEach(function(sel){
+ var seen={};$$(sel).forEach(function(el){var k=norm(el.textContent).slice(0,300);if(k.length<12)return;
+  if(seen[k]){el.style.display='none';el.setAttribute('data-duplicate-hidden','1')}else seen[k]=1})})}
+
+/* ---------- recurring: optional WhatsApp + reminder choice ---------- */
+function addPledgeExtras(){$$('button').forEach(function(btn){if(norm(btn.textContent).indexOf('ابدأ التزامك')<0)return;
+ var form=btn.closest('form')||btn.parentElement;if(!form||$('.jan1-pledge',form))return;
+ var box=document.createElement('div');box.className='jan1-box jan1-pledge';
+ box.innerHTML='<label>رقم واتساب (اختياري)</label><input type="tel" inputmode="tel" dir="ltr" placeholder="+9665xxxxxxxx" class="jan1-whatsapp">'
+ +'<label>طريقة التذكير</label><select class="jan1-reminder"><option value="email">الإيميل</option><option value="whatsapp">واتساب</option>'
+ +'<option value="both">الإيميل وواتساب</option><option value="none">بدون تذكير</option></select>'
+ +'<label>وقت التذكير</label><select class="jan1-timing"><option value="day-before">قبل الموعد بيوم</option>'
+ +'<option value="same-day">يوم الموعد</option><option value="week-before">قبل الموعد بأسبوع</option></select>'
+ +'<small>الواتساب اختياري، ويُستخدم فقط للتذكير إذا اخترته.</small>';
+ btn.parentNode.insertBefore(box,btn);
+ var sync=function(){window.__jan1.whatsapp=norm($('.jan1-whatsapp',box).value);
+  window.__jan1.reminderChannel=$('.jan1-reminder',box).value;window.__jan1.reminderTiming=$('.jan1-timing',box).value};
+ box.addEventListener('input',sync);box.addEventListener('change',sync);sync();
+ btn.addEventListener('click',function(e){sync();var ch=window.__jan1.reminderChannel;
+  if((ch==='whatsapp'||ch==='both')&&window.__jan1.whatsapp.replace(/\D/g,'').length<9){
+   e.preventDefault();e.stopImmediatePropagation();alert('اخترت التذكير عبر واتساب، فضلًا أدخل رقم واتساب صحيحًا أو غيّر طريقة التذكير.');
+   $('.jan1-whatsapp',box).focus()}},true)})}
+
+/* ---------- gift ('رسالة المحب'): edit, certificate preview, shapes, backgrounds, colors, anonymous ---------- */
+var BGS={rose:'linear-gradient(160deg,#fff5f8,#fbe6ee)',violet:'linear-gradient(160deg,#f6f0ff,#e7dcfb)',
+ mint:'linear-gradient(160deg,#f2fbf6,#dff3e8)',sand:'linear-gradient(160deg,#fffaf0,#f7ead2)',night:'linear-gradient(160deg,#2b2140,#171226)'};
+function field(id){return document.getElementById(id)}
+function addGiftDesigner(){if($('.jan1-gift'))return;
+ var msg=field('giftMessage')||$$('textarea').filter(function(t){return /رسالة|message/i.test(t.placeholder||'')})[0];
+ if(!msg)return;var host=msg.closest('form')||msg.parentElement;
+ var box=document.createElement('div');box.className='jan1-box jan1-gift';
+ box.innerHTML='<strong>تصميم رسالة المحب ومعاينة الشهادة</strong>'
+ +'<label>نص الرسالة (قابل للتعديل)</label><textarea class="jan1-gift-msg" rows="3" placeholder="اكتب رسالتك للمُهدى إليه"></textarea>'
+ +'<label>الشكل</label><div class="jan1-row jan1-shapes"></div>'
+ +'<label>الخلفية</label><div class="jan1-row jan1-bgs"></div>'
+ +'<label>اللون</label><div class="jan1-row jan1-colors"></div>'
+ +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="jan1-anon" style="width:auto"> إرسال كمجهول (فاعل خير)</label>'
+ +'<div class="gift-cert shape-arch" role="img" aria-label="معاينة شهادة الإهداء"></div>'
+ +'<div class="jan1-row" style="margin-top:10px"><button type="button" class="jan1-chip jan1-download">⬇️ تحميل الشهادة</button>'
+ +'<button type="button" class="jan1-chip jan1-share-cert">↗️ مشاركة الشهادة</button></div>';
+ (msg.parentElement||host).appendChild(box);
+ var g=window.__jan1.gift,ta=$('.jan1-gift-msg',box),cert=$('.gift-cert',box);
+ ta.value=msg.value||'';
+ function chipRow(sel,items,key){var row=$(sel,box);items.forEach(function(it){var b=document.createElement('button');
+  b.type='button';b.className='jan1-chip';b.textContent=it[1];b.setAttribute('aria-pressed',g[key]===it[0]);
+  b.onclick=function(){g[key]=it[0];$$('.jan1-chip',row).forEach(function(x){x.setAttribute('aria-pressed','false')});
+   b.setAttribute('aria-pressed','true');render()};row.appendChild(b)})}
+ chipRow('.jan1-shapes',[['arch','قوس'],['card','بطاقة'],['round','دائرة'],['frame','إطار']],'shape');
+ chipRow('.jan1-bgs',[['rose','وردي'],['violet','بنفسجي'],['mint','نعناعي'],['sand','رملي'],['night','ليلي']],'bg');
+ var crow=$('.jan1-colors',box);
+ ['#67439f','#df5e89','#1f7a5c','#b7791f','#2563eb','#111827'].forEach(function(c){var b=document.createElement('button');
+  b.type='button';b.className='jan1-swatch';b.style.background=c;b.title=c;b.setAttribute('aria-label','لون '+c);
+  b.setAttribute('aria-pressed',g.color===c);b.onclick=function(){g.color=c;
+   $$('.jan1-swatch',crow).forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');render()};
+  crow.appendChild(b)});
+ var savedFrom='';
+ function render(){g.message=ta.value;if(msg.value!==ta.value){msg.value=ta.value;msg.dispatchEvent(new Event('input',{bubbles:true}))}
+  var to=(field('giftTo')||{}).value||'من نحب';var from=g.anonymous?'فاعل خير':(((field('giftFrom')||{}).value)||'محبّ لكم');
+  var occ=(field('giftOccasion')||{}).value||'';
+  cert.className='gift-cert shape-'+g.shape;cert.style.background=BGS[g.bg];cert.style.setProperty('--cert',g.color);
+  cert.style.color=g.bg==='night'?'#f4eefc':'#2b2140';
+  cert.innerHTML='<div>🌿 سند | Sanad</div><h3>شهادة إهداء</h3><div>إلى: <strong>'+esc(to)+'</strong></div>'
+   +(occ?'<div>'+esc(occ)+'</div>':'')+'<p class="cert-msg">'+esc(ta.value||'تبرعنا عنكم صدقةً جارية، تقبلها الله.')+'</p>'
+   +'<div>من: <strong>'+esc(from)+'</strong></div>'}
+ ta.addEventListener('input',render);
+ ['giftTo','giftFrom','giftOccasion'].forEach(function(id){var el=field(id);if(el)el.addEventListener('input',render)});
+ msg.addEventListener('input',function(){if(ta.value!==msg.value){ta.value=msg.value;render()}});
+ $('.jan1-anon',box).addEventListener('change',function(e){g.anonymous=e.target.checked;var f=field('giftFrom');
+  if(f){if(g.anonymous){savedFrom=f.value;f.value='فاعل خير';f.disabled=true}else{f.value=savedFrom;f.disabled=false}
+   f.dispatchEvent(new Event('input',{bubbles:true}))}render()});
+ function certCanvas(){var c=document.createElement('canvas');c.width=1200;c.height=800;var x=c.getContext('2d');
+  x.fillStyle=g.bg==='night'?'#241b38':'#fff5f8';x.fillRect(0,0,1200,800);x.strokeStyle=g.color;x.lineWidth=10;
+  x.strokeRect(40,40,1120,720);x.fillStyle=g.color;x.textAlign='center';x.font='bold 54px sans-serif';
+  x.fillText('شهادة إهداء — سند',600,150);x.fillStyle=g.bg==='night'?'#f4eefc':'#2b2140';x.font='36px sans-serif';
+  var lines=[('إلى: '+(((field('giftTo')||{}).value)||'من نحب'))].concat((ta.value||'').split('\n'))
+   .concat(['من: '+(g.anonymous?'فاعل خير':(((field('giftFrom')||{}).value)||'محبّ لكم'))]);
+  lines.slice(0,9).forEach(function(l,i){x.fillText(l,600,260+i*58)});return c}
+ $('.jan1-download',box).onclick=function(){var a=document.createElement('a');a.download='sanad-gift-certificate.png';
+  a.href=certCanvas().toDataURL('image/png');a.click()};
+ $('.jan1-share-cert',box).onclick=function(){certCanvas().toBlob(function(blob){var file=new File([blob],'sanad-gift-certificate.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'شهادة إهداء سند',text:ta.value});
+  else if(navigator.share)navigator.share({title:'شهادة إهداء سند',text:ta.value,url:location.href});
+  else alert('انسخ الرابط وشاركه: '+location.href)})};
+ render()}
+
+/* ---------- share impact & news, multiple images ---------- */
+function shareData(card){var h=card.querySelector('h1,h2,h3,h4');var p=card.querySelector('p');
+ var imgs=$$('img',card).map(function(i){return i.currentSrc||i.src}).filter(Boolean);
+ return{title:norm(h?h.textContent:'سند | Sanad'),text:norm(p?p.textContent:card.textContent).slice(0,280),url:location.href,images:imgs}}
+async function shareCard(card){var d=shareData(card);
+ try{if(d.images.length&&navigator.canShare){var files=[];
+  for(var i=0;i<Math.min(d.images.length,5);i++){try{var r=await origFetch(d.images[i]);var b=await r.blob();
+   files.push(new File([b],'sanad-'+(i+1)+'.jpg',{type:b.type||'image/jpeg'}))}catch(e){}}
+  if(files.length&&navigator.canShare({files:files})){await navigator.share({files:files,title:d.title,text:d.text});return}}
+  if(navigator.share){await navigator.share({title:d.title,text:d.text,url:d.url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ window.open('https://wa.me/?text='+encodeURIComponent(d.title+'\n'+d.text+'\n'+d.url),'_blank')}
+function addShareBars(){var cards=$$('.news-card,article,[class*=news-card],[id*=impact] .card,#impact');
+ cards.forEach(function(card){if($('.share-bar',card)||norm(card.textContent).length<20)return;
+  var bar=document.createElement('div');bar.className='share-bar';
+  bar.innerHTML='<button type="button" class="jan1-share">↗️ مشاركة</button>'
+   +'<a target="_blank" rel="noopener" class="jan1-wa">واتساب</a>'
+   +'<button type="button" class="jan1-copy">نسخ الرابط</button>';
+  card.appendChild(bar);var d=shareData(card);
+  $('.jan1-wa',bar).href='https://wa.me/?text='+encodeURIComponent(d.title+'\n'+d.url);
+  $('.jan1-share',bar).onclick=function(){shareCard(card)};
+  $('.jan1-copy',bar).onclick=function(){var done=function(){alert('تم نسخ الرابط')};
+   if(navigator.clipboard)navigator.clipboard.writeText(d.url).then(done,done);else prompt('انسخ الرابط',d.url)};
+  /* multiple images: gallery when a card carries several (or a separated list) */
+  $$('img',card).forEach(function(img){var src=img.getAttribute('src')||'';
+   var parts=src.split(/[|\n]/).map(norm).filter(function(s){return /^https?:|^\.|^\//.test(s)});
+   if(parts.length>1&&!$('.news-gallery',card)){img.src=parts[0];var gal=document.createElement('div');gal.className='news-gallery';
+    parts.forEach(function(u){var im=document.createElement('img');im.src=u;im.loading='lazy';im.alt=d.title;
+     im.onclick=function(){window.open(u,'_blank')};gal.appendChild(im)});img.after(gal)}})})}
+/* allow choosing multiple images in admin/news forms, with previews */
+function multiImageInputs(){$$('input[type=file][accept*=image]').forEach(function(inp){
+ if(inp.dataset.jan1Multi)return;inp.dataset.jan1Multi='1';inp.multiple=true;
+ inp.addEventListener('change',function(){var old=inp.parentNode.querySelector('.news-gallery');if(old)old.remove();
+  if(!inp.files||inp.files.length<2)return;var gal=document.createElement('div');gal.className='news-gallery';
+  Array.prototype.forEach.call(inp.files,function(f){var im=document.createElement('img');im.src=URL.createObjectURL(f);gal.appendChild(im)});
+  inp.after(gal)})})}
+
+/* ---------- committees dropdown ---------- */
+var COMMITTEES=['كل اللجان','الإعلام والعلاقات العامة','الشؤون الإدارية والمالية','الشراكات والرعايات','إدارة المشاريع',
+ 'تقنية المعلومات','البحث والتطوير','التدقيق والامتثال','الموارد البشرية','اللجنة التنفيذية'];
+function memberCards(){return $$('img').map(function(img){return img.closest('article,li,.card,div')})
+ .filter(function(el,i,a){return el&&a.indexOf(el)===i&&norm(el.textContent).length>5&&norm(el.textContent).length<220})}
+function addCommitteeDropdown(){if($('.committee-select'))return;
+ var anchor=$$('button,h2,h3').filter(function(el){return /الدورة الثانية|لجنة سند/.test(el.textContent)})[0];
+ if(!anchor)return;var wrap=document.createElement('div');wrap.className='jan1-committee';
+ wrap.innerHTML='<label style="font-weight:700">اختر اللجنة / الدورة</label>'
+  +'<select class="committee-select" aria-label="اختر اللجنة">'
+  +'<option value="cycle2">الدورة الثانية</option><option value="cycle1">الدورة الأولى</option>'
+  +COMMITTEES.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select>';
+ anchor.parentNode.insertBefore(wrap,anchor);
+ $('.committee-select',wrap).addEventListener('change',function(e){var v=e.target.value;
+  var btns=$$('button');
+  if(v==='cycle1'||v==='cycle2'){var label=v==='cycle1'?'الدورة الأولى':'الدورة الثانية';
+   var b=btns.filter(function(x){return norm(x.textContent).indexOf(label)>-1&&!x.closest('.jan1-committee')})[0];
+   if(b)b.click();memberCards().forEach(function(c){c.style.display=''});return}
+  memberCards().forEach(function(c){c.style.display=(v==='كل اللجان'||c.textContent.indexOf(v)>-1)?'':'none'})})}
+
+/* ---------- fix Mohamed Emad photo + avatar alt text ---------- */
+var BOY='member/photos/SND-2-022.jpg';
+function fixMohamed(){$$('*').forEach(function(el){if(el.children.length||norm(el.textContent).indexOf('محمد عماد')<0)return;
+ var card=el.closest('article,li,.card,div');if(!card)return;var img=card.querySelector('img');if(!img)return;
+ if(img.src.indexOf('SND-2-022')<0)img.src=BOY;
+ img.alt='محمد عماد عبدالرحيم';img.style.objectFit='cover';img.style.objectPosition='top center';
+ var a=card.closest('a')||card.querySelector('a');
+ if(a&&/member/.test(a.getAttribute('href')||'')&&!/mohamed|emad/i.test(a.getAttribute('href'))){a.removeAttribute('href');a.style.cursor='default'}});
+ $$('img').forEach(function(img){img.loading=img.loading||'lazy';
+  var card=img.closest('article,li,.card,div');if(!card)return;var h=card.querySelector('h3,h4,strong');
+  if(h&&norm(h.textContent)&&img.alt&&card.textContent.indexOf(img.alt)<0)img.alt=norm(h.textContent)})}
+
+/* ---------- UI polish + boot ---------- */
+function polish(){document.documentElement.style.scrollBehavior='smooth';
+ if(!$('.jan1-top')){var b=document.createElement('button');b.type='button';b.className='theme-toggle jan1-top';
+  b.textContent='↑';b.setAttribute('aria-label','العودة للأعلى');
+  b.style.cssText='position:fixed;bottom:18px;inset-inline-end:18px;z-index:999;display:none';
+  b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};document.body.appendChild(b);
+  window.addEventListener('scroll',function(){b.style.display=window.scrollY>600?'':'none'},{passive:true})}}
+function boot(){addThemeToggle();addPledgeExtras();addGiftDesigner();addShareBars();multiImageInputs();
+ addCommitteeDropdown();fixMohamed();dedupeRendered();polish()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+var pending=false;new MutationObserver(function(){if(pending)return;pending=true;
+ setTimeout(function(){pending=false;boot()},600)}).observe(document.documentElement,{childList:true,subtree:true});
+})();
