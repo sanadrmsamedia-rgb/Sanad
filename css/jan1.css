@@ -29,3 +29,8 @@ html[data-theme=dark] [style*='color:#2b2140'],html[data-theme=dark] [style*='co
 .committee-select{width:100%;max-width:420px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;margin:10px 0}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 @media(max-width:640px){.gift-cert.shape-round{aspect-ratio:auto;border-radius:28px}}
+
+html[data-theme=dark] main section,html[data-theme=dark] main div{background-color:transparent}
+html[data-theme=dark] main .card,html[data-theme=dark] main article{background:#1e1830!important}
+html[data-theme=dark] table{background:#1e1830;color:var(--ink)}
+.theme-toggle{margin:6px}
