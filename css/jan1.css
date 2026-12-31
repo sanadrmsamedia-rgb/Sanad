@@ -53,3 +53,7 @@ html[data-theme=dark] #fri,html[data-theme=dark] #fri *{color:#ffffff!important}
 .jan1-op-tab{position:fixed;right:0;top:42%;z-index:9998;writing-mode:vertical-rl;background:#67439f;color:#fff;border:0;border-radius:12px 0 0 12px;padding:14px 8px;font:700 14px Tahoma,Arial;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .jan1-modal{position:fixed;inset:0;z-index:10000;background:rgba(20,12,36,.62);display:flex;align-items:center;justify-content:center;padding:16px}
 .jan1-modal-box{background:var(--bg);color:var(--ink);max-width:520px;width:100%;border-radius:20px;padding:24px;max-height:90vh;overflow:auto}
+
+html[data-theme=dark] main div{background-color:#241c3a!important}
+html[data-theme=dark] #fri,html[data-theme=dark] #fri div{background-color:transparent!important}
+html[data-theme=dark] header div{background-color:transparent!important}
