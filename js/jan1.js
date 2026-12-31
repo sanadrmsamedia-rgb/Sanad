@@ -274,3 +274,46 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 var pending=false;new MutationObserver(function(){if(pending)return;pending=true;
  setTimeout(function(){pending=false;boot()},600)}).observe(document.documentElement,{childList:true,subtree:true});
 })();
+
+/* patch: recurring extras (live button ابدأ التزامي) + committees dropdown */
+(function(){function boot(){
+ document.querySelectorAll('button').forEach(function(btn){
+  if(btn.textContent.indexOf('ابدأ التزام')<0)return;var form=btn.closest('form')||btn.parentElement;
+  if(!form||form.querySelector('.jan1-pledge'))return;
+  var box=document.createElement('div');box.className='jan1-box jan1-pledge';
+  box.innerHTML='<label>رقم واتساب (اختياري)</label><input type="tel" inputmode="tel" dir="ltr" placeholder="+9665xxxxxxxx" class="jw">'
+   +'<label>طريقة التذكير</label><select class="jr"><option value="email">الإيميل</option><option value="whatsapp">واتساب</option>'
+   +'<option value="both">الإيميل وواتساب</option><option value="none">بدون تذكير</option></select>'
+   +'<label>وقت التذكير</label><select class="jt"><option value="day-before">قبل الموعد بيوم</option>'
+   +'<option value="same-day">يوم الموعد</option><option value="week-before">قبل الموعد بأسبوع</option></select>'
+   +'<small>الواتساب اختياري، ويُستخدم فقط للتذكير إذا اخترته.</small>';
+  btn.parentNode.insertBefore(box,btn);
+  function sync(){window.__jan1.whatsapp=box.querySelector('.jw').value.trim();
+   window.__jan1.reminderChannel=box.querySelector('.jr').value;
+   window.__jan1.reminderTiming=box.querySelector('.jt').value}
+  box.addEventListener('input',sync);box.addEventListener('change',sync);sync();
+  btn.addEventListener('click',function(e){sync();var ch=window.__jan1.reminderChannel;
+   if((ch==='whatsapp'||ch==='both')&&window.__jan1.whatsapp.replace(/\D/g,'').length<9){
+    e.preventDefault();e.stopImmediatePropagation();
+    alert('اخترت التذكير عبر واتساب، فضلًا أدخل رقم واتساب صحيحًا أو غيّر طريقة التذكير.');
+    box.querySelector('.jw').focus()}},true)});
+ if(!document.querySelector('.committee-select')){
+  var search=document.querySelector('input[type=search],input[placeholder*="ابحث باسم العضو"]');
+  if(search){var wrap=document.createElement('div');
+   wrap.innerHTML='<label style="font-weight:700">اختر اللجنة / الدورة</label>'
+    +'<select class="committee-select" aria-label="اختر اللجنة">'
+    +'<option value="">كل اللجان</option><option value="cycle2">الدورة الثانية</option>'
+    +'<option value="cycle1">الدورة الأولى</option>'
+    +['رئاسة اللجنة المنظمة','لجنة الشؤون المالية والعلاقات الخارجية','لجنة الحصر والتوثيق','اللجنة الإعلامية']
+      .map(function(c){return '<option value="'+c+'">'+c+'</option>'}).join('')+'</select>';
+   search.parentNode.insertBefore(wrap,search);
+   wrap.querySelector('select').addEventListener('change',function(e){var v=e.target.value;
+    if(v==='cycle1'||v==='cycle2'){var label=v==='cycle1'?'الدورة الأولى':'الدورة الثانية';
+     document.querySelectorAll('summary,button').forEach(function(s){
+      if(s.textContent.indexOf('اللجنة المنظمة ل'+label)>-1){
+       var d=s.closest('details');if(d&&!d.open)s.click()}});
+     search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));return}
+    search.value=v;search.dispatchEvent(new Event('input',{bubbles:true}))})}}
+}
+boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
+ setTimeout(function(){p=false;boot()},500)}).observe(document.documentElement,{childList:true,subtree:true})})();
