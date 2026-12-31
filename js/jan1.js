@@ -60,6 +60,59 @@ function dedupeRendered(){['.news-card','article','tr','#impactList > *','#donor
   if(seen[k]){el.style.display='none';el.setAttribute('data-duplicate-hidden','1')}else seen[k]=1})})}
 
 /* ---------- recurring: optional WhatsApp + reminder choice ---------- */
+
+/* patch: gift designer for the live labels (رسالتك / اسم المُهدى إليه) */
+(function(){function byLabel(t){var ls=document.querySelectorAll('label');for(var i=0;i<ls.length;i++){
+ if(ls[i].textContent.indexOf(t)>-1){var id=ls[i].getAttribute('for');
+  if(id&&document.getElementById(id))return document.getElementById(id);
+  var n=ls[i].nextElementSibling;while(n&&!/INPUT|TEXTAREA/.test(n.tagName))n=n.nextElementSibling;if(n)return n}}return null}
+function boot(){if(document.querySelector('.jan1-gift'))return;var msg=byLabel('رسالتك');if(!msg)return;
+ var to=byLabel('اسم المُهدى إليه');var g=window.__jan1.gift;
+ var box=document.createElement('div');box.className='jan1-box jan1-gift';
+ box.innerHTML='<strong>تصميم رسالة المحب ومعاينة الشهادة</strong>'
+ +'<label>نص الرسالة (قابل للتعديل)</label><textarea class="gm" rows="3"></textarea>'
+ +'<label>الشكل</label><div class="jan1-row">'+[['arch','قوس'],['card','بطاقة'],['round','دائرة'],['frame','إطار']]
+   .map(function(s){return '<button type="button" class="jan1-chip" data-shape="'+s[0]+'">'+s[1]+'</button>'}).join('')+'</div>'
+ +'<label>الخلفية</label><div class="jan1-row">'+[['rose','وردي'],['violet','بنفسجي'],['mint','نعناعي'],['sand','رملي'],['night','ليلي']]
+   .map(function(s){return '<button type="button" class="jan1-chip" data-bg="'+s[0]+'">'+s[1]+'</button>'}).join('')+'</div>'
+ +'<label>اللون</label><div class="jan1-row">'+['#67439f','#df5e89','#1f7a5c','#b7791f','#2563eb','#111827']
+   .map(function(c){return '<button type="button" class="jan1-swatch" data-color="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>'}).join('')+'</div>'
+ +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="ga" style="width:auto"> إرسال كمجهول (فاعل خير)</label>'
+ +'<div class="gift-cert shape-arch"></div>'
+ +'<div class="jan1-row" style="margin-top:10px"><button type="button" class="jan1-chip gd">⬇️ تحميل الشهادة</button>'
+ +'<button type="button" class="jan1-chip gs">↗️ مشاركة الشهادة</button></div>';
+ msg.parentNode.appendChild(box);
+ var BGS={rose:'linear-gradient(160deg,#fff5f8,#fbe6ee)',violet:'linear-gradient(160deg,#f6f0ff,#e7dcfb)',
+  mint:'linear-gradient(160deg,#f2fbf6,#dff3e8)',sand:'linear-gradient(160deg,#fffaf0,#f7ead2)',night:'linear-gradient(160deg,#2b2140,#171226)'};
+ var ta=box.querySelector('.gm'),cert=box.querySelector('.gift-cert');ta.value=msg.value||'';
+ function esc(s){return String(s||'').replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+ function render(){g.message=ta.value;if(msg.value!==ta.value){msg.value=ta.value;msg.dispatchEvent(new Event('input',{bubbles:true}))}
+  cert.className='gift-cert shape-'+g.shape;cert.style.background=BGS[g.bg];cert.style.setProperty('--cert',g.color);
+  cert.style.color=g.bg==='night'?'#f4eefc':'#2b2140';
+  cert.innerHTML='<div>🌿 سند | Sanad</div><h3>شهادة إهداء</h3><div>إلى: <strong>'+esc((to&&to.value)||'من نحب')+'</strong></div>'
+   +'<p class="cert-msg">'+esc(ta.value||'تبرعنا عنكم صدقةً جارية، تقبلها الله.')+'</p>'
+   +'<div>من: <strong>'+(g.anonymous?'فاعل خير':'محبّ لكم')+'</strong></div>'}
+ box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.shape)g.shape=b.dataset.shape;if(b.dataset.bg)g.bg=b.dataset.bg;if(b.dataset.color)g.color=b.dataset.color;render()});
+ ta.addEventListener('input',render);if(to)to.addEventListener('input',render);
+ msg.addEventListener('input',function(){if(ta.value!==msg.value){ta.value=msg.value;render()}});
+ box.querySelector('.ga').addEventListener('change',function(e){g.anonymous=e.target.checked;render()});
+ function canvas(){var c=document.createElement('canvas');c.width=1200;c.height=800;var x=c.getContext('2d');
+  x.fillStyle=g.bg==='night'?'#241b38':'#fff5f8';x.fillRect(0,0,1200,800);x.strokeStyle=g.color;x.lineWidth=10;x.strokeRect(40,40,1120,720);
+  x.textAlign='center';x.fillStyle=g.color;x.font='bold 54px sans-serif';x.fillText('شهادة إهداء — سند',600,150);
+  x.fillStyle=g.bg==='night'?'#f4eefc':'#2b2140';x.font='36px sans-serif';
+  [('إلى: '+((to&&to.value)||'من نحب'))].concat((ta.value||'').split('\n'))
+   .concat(['من: '+(g.anonymous?'فاعل خير':'محبّ لكم')]).slice(0,9)
+   .forEach(function(l,i){x.fillText(l,600,260+i*58)});return c}
+ box.querySelector('.gd').onclick=function(){var a=document.createElement('a');a.download='sanad-gift-certificate.png';
+  a.href=canvas().toDataURL('image/png');a.click()};
+ box.querySelector('.gs').onclick=function(){canvas().toBlob(function(blob){
+  var f=new File([blob],'sanad-gift-certificate.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'شهادة إهداء سند',text:ta.value});
+  else if(navigator.share)navigator.share({title:'شهادة إهداء سند',text:ta.value,url:location.href});
+  else alert(location.href)})};
+ render()}
+boot();new MutationObserver(function(){setTimeout(boot,400)}).observe(document.documentElement,{childList:true,subtree:true})})();
 function addPledgeExtras(){$$('button').forEach(function(btn){if(norm(btn.textContent).indexOf('ابدأ التزامك')<0)return;
  var form=btn.closest('form')||btn.parentElement;if(!form||$('.jan1-pledge',form))return;
  var box=document.createElement('div');box.className='jan1-box jan1-pledge';
