@@ -163,3 +163,11 @@ html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal .btn
 
 html[data-theme=dark] body .gift-cert.bg-night,html[data-theme=dark] body .gift-cert.bg-night div,html[data-theme=dark] body .gift-cert.bg-night p{color:#f4eefc!important;-webkit-text-fill-color:#f4eefc!important}
 
+
+/* Tajawal everywhere; Sanad logo was mirrored, flip it to face forward */
+html,body,button,input,select,textarea,h1,h2,h3,h4,h5,h6,p,span,div,a,li,td,th,label{font-family:'Tajawal',system-ui,sans-serif!important}
+img[alt*='Sanad'],.gift-cert img[alt*='Sanad'],header img[alt*='سند']{transform:scaleX(-1)!important}
+/* English sits a little lower under Arabic, professionally spaced */
+.gift-cert .gc-en,.gift-cert .ref2-sub,.gift-cert .ref2-en{margin-top:14px!important;line-height:1.55!important;letter-spacing:.02em}
+.gift-cert h4{line-height:1.35!important;margin-bottom:6px!important}
+[dir=ltr] .gift-cert .gc-en{margin-top:10px!important}
