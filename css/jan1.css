@@ -148,3 +148,10 @@ html[data-theme=dark] #tabs.tabnav{background:#2e2450!important}
 html[data-theme=dark] #tabs.tabnav button{color:#f5f0ff!important;-webkit-text-fill-color:#f5f0ff!important}
 html[data-theme=dark] #tabs.tabnav button.on,html[data-theme=dark] #tabs.tabnav button.active,html[data-theme=dark] #tabs.tabnav button[aria-selected=true]{background:#f1eafd!important;color:#2b2140!important;-webkit-text-fill-color:#2b2140!important}
 html[data-theme=dark] #fri button+button,html[data-theme=dark] #fri .btn.alt{color:#2b2140!important;-webkit-text-fill-color:#2b2140!important}
+
+html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal,html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal *:not(.btn):not(.x):not(.y){color:#2b2140!important;-webkit-text-fill-color:#2b2140!important}
+html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal input::placeholder,html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal textarea::placeholder{color:#6b5b84!important;-webkit-text-fill-color:#6b5b84!important}
+html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal .btn:not(.alt){color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal .btn.alt,html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal button:not(.btn){color:#2b2140!important;-webkit-text-fill-color:#2b2140!important}
+
