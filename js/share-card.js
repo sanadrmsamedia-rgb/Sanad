@@ -535,5 +535,5 @@ renderNeeds=function(){_renderNeeds();bindNeedShare()};
 bindNeedShare();
 
 /* QR / shared link straight to the donate tab */
-if(location.hash==="#donate")goTab("donate");
+window.SanadQR={draw:drawQr};if(location.hash==="#donate")goTab("donate");
 })();
