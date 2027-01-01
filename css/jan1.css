@@ -172,3 +172,9 @@ img[alt*='Sanad'],.gift-cert img[alt*='Sanad'],header img[alt*='سند']{transfo
 .gift-cert h4{line-height:1.35!important;margin-bottom:6px!important}
 [dir=ltr] .gift-cert .gc-en{margin-top:10px!important}
 header .bar>img,.logo-panel img{transform:scaleX(-1)!important}
+
+/* Logo un-squashed: keep natural proportions, upright */
+header .bar>img,.logo-panel img,img[alt*='Sanad']{transform:none!important;object-fit:contain!important;aspect-ratio:auto!important}
+header .bar>img{height:54px!important;width:auto!important;max-width:190px!important}
+.logo-panel img{width:min(380px,78%)!important;height:auto!important}
+.gift-cert img{object-fit:contain!important;height:auto!important}
