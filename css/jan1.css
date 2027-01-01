@@ -104,3 +104,9 @@ html[data-theme=dark] #fri button+button,html[data-theme=dark] #fri .btn.alt{bac
 
 html[data-theme=dark] details,html[data-theme=dark] details summary,html[data-theme=dark] details p,html[data-theme=dark] details div,html[data-theme=dark] details li,html[data-theme=dark] #faqlist *,html[data-theme=dark] [id*=faq] *,html[data-theme=dark] [id*=polic] *,html[data-theme=dark] [class*=polic] *{color:#f5f0ff!important}
 html[data-theme=dark] details{background:#241c3a!important}
+
+/* general rule: dark background light text, white background dark text, everywhere */
+html[data-theme=dark] body *:not(.gift-cert):not(.gift-cert *){color:#f5f0ff!important}
+html[data-theme=dark] [aria-pressed=true],html[data-theme=dark] [aria-pressed=true] *,html[data-theme=dark] [aria-selected=true],html[data-theme=dark] [aria-selected=true] *,html[data-theme=dark] .on,html[data-theme=dark] .active,html[data-theme=dark] #lang,html[data-theme=dark] .btn.alt,html[data-theme=dark] #fri button+button,html[data-theme=dark] dialog button,html[data-theme=dark] .share-bar button,html[data-theme=dark] .share-bar a,html[data-theme=dark] .ring,html[data-theme=dark] [class*=ring],html[data-theme=dark] [class*=pct],html[data-theme=dark] [class*=percent],html[data-theme=dark] .gift-cert,html[data-theme=dark] .gift-cert *{color:#2b2140!important}
+html[data-theme=dark] dialog button.btn:not(.alt),html[data-theme=dark] .btn:not(.alt){color:#fff!important}
+html[data-theme=dark] #fri button+button{background:#f1eafd!important}
