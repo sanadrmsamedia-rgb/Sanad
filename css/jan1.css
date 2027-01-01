@@ -90,3 +90,12 @@ html[data-theme=dark] .jan1-modal-box h3,html[data-theme=dark] .jan1-modal-box p
 .gift-cert{width:min(640px,100%);min-height:min(900px,150vw);display:flex;flex-direction:column;justify-content:flex-start;padding:44px 40px 56px}
 .gift-cert .cert-logos{order:-1;margin-bottom:36px}
 .gift-cert.shape-round{border-radius:28px;aspect-ratio:auto}
+
+/* final night contrast: light text on dark, dark text on white */
+html[data-theme=dark] main h1,html[data-theme=dark] main h2,html[data-theme=dark] main h3,html[data-theme=dark] main p,html[data-theme=dark] main span,html[data-theme=dark] main div,html[data-theme=dark] main label,html[data-theme=dark] main li,html[data-theme=dark] main td,html[data-theme=dark] main th,html[data-theme=dark] main summary{color:#f5f0ff!important}
+html[data-theme=dark] main button:not([aria-pressed=true]):not(.on):not(.active){color:#f5f0ff!important}
+html[data-theme=dark] [aria-pressed=true],html[data-theme=dark] [aria-selected=true],html[data-theme=dark] .on,html[data-theme=dark] .active,html[data-theme=dark] #lang,html[data-theme=dark] .btn.alt,html[data-theme=dark] dialog button,html[data-theme=dark] .share-bar button,html[data-theme=dark] .share-bar a{color:#2b2140!important}
+html[data-theme=dark] .btn.alt,html[data-theme=dark] #fri .btn.alt{background:#f1eafd!important;color:#2b2140!important}
+html[data-theme=dark] dialog button.btn:not(.alt){color:#fff!important}
+html[data-theme=dark] .gift-cert,html[data-theme=dark] .gift-cert div,html[data-theme=dark] .gift-cert p,html[data-theme=dark] .gift-cert span{color:#2b2140!important}
+html[data-theme=dark] .ring,html[data-theme=dark] [class*=ring],html[data-theme=dark] [class*=pct],html[data-theme=dark] [class*=percent]{color:#2b2140!important}
