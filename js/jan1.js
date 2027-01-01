@@ -480,3 +480,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 (function(){var st=document.createElement('style');st.textContent='.gc-delivery{display:none!important}';document.head.appendChild(st)})();
 
 
+
+/* Sender email only: hide recipient email/WhatsApp duplicates */
+(function(){function hide(){document.querySelectorAll('label').forEach(function(l){var t=l.textContent;if(/رقم واتساب المُهدى إليه|بريد المُهدى إليه|إيميل المستلم|واتساب المستلم/.test(t)){l.style.display='none';var n=l.nextElementSibling;if(n&&(n.tagName==='INPUT'||n.tagName==='TEXTAREA'))n.style.display='none'}});document.querySelectorAll('#gift_phone,#gift_email,#gift_wa,.gc-email,.gc-wa,.gc-send-email,.gc-send-wa').forEach(function(e){e.style.display='none'});var p=document.querySelector('.gc-delivery');if(p){p.style.display='block';p.querySelectorAll('label').forEach(function(l){if(l.textContent.indexOf('إيميلك')>-1)l.textContent='إيميل المرسل'});var note=p.querySelector('.gc-note');if(note)note.style.display='none'}}setInterval(hide,600);hide()})();
