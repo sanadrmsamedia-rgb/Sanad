@@ -143,3 +143,8 @@ html[data-theme=dark] .gcard :is(#stu,#stbox,.stn,.stn>div,#sk_fin_wrap,.fin-gri
 html[data-theme=dark] .gcard .stn b{color:#f5f0ff !important}
 html[data-theme=dark] #sk_do.donut2 b{color:#2b2140 !important}
 html[data-theme=dark] body #sk_diff#sk_diff.pct-diff,html[data-theme=dark] body #sk_diff#sk_diff.pct-diff b{color:#f5f0ff !important;-webkit-text-fill-color:#f5f0ff !important;background-color:transparent !important}
+
+html[data-theme=dark] #tabs.tabnav{background:#2e2450!important}
+html[data-theme=dark] #tabs.tabnav button{color:#f5f0ff!important;-webkit-text-fill-color:#f5f0ff!important}
+html[data-theme=dark] #tabs.tabnav button.on,html[data-theme=dark] #tabs.tabnav button.active,html[data-theme=dark] #tabs.tabnav button[aria-selected=true]{background:#f1eafd!important;color:#2b2140!important;-webkit-text-fill-color:#2b2140!important}
+html[data-theme=dark] #fri button+button,html[data-theme=dark] #fri .btn.alt{color:#2b2140!important;-webkit-text-fill-color:#2b2140!important}
