@@ -70,3 +70,10 @@ html[data-theme=dark] dialog .btn.alt,html[data-theme=dark] dialog button.alt{co
 
 html[data-theme=dark] dialog button,html[data-theme=dark] dialog .btn.alt,html[data-theme=dark] .share-bar button,html[data-theme=dark] .share-bar a{color:#2b2140!important;background-color:#f4eefc!important}
 html[data-theme=dark] dialog button.btn:not(.alt){color:#ffffff!important;background-color:#67439f!important}
+
+/* certificate card in night mode: same clear white design as light mode */
+html[data-theme=dark] .gift-cert{background-color:#fff5f8!important;color:#2b2140!important}
+html[data-theme=dark] .gift-cert div,html[data-theme=dark] .gift-cert p,html[data-theme=dark] main .gift-cert div{background-color:transparent!important;color:#2b2140!important}
+html[data-theme=dark] .gift-cert h3{color:var(--cert,#67439f)!important}
+html[data-theme=dark] .jan1-modal-box{background:#ffffff!important;color:#2b2140!important}
+html[data-theme=dark] .jan1-modal-box h3,html[data-theme=dark] .jan1-modal-box p{color:#2b2140!important}
