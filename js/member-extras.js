@@ -24,9 +24,14 @@
   function loadMembers() {
     if (membersRequested) return;
     membersRequested = true;
-    var script = document.createElement('script');
-    script.src = 'member/members.js?v=20261227d';
-    script.onload = function () {
+    var script = document.getElementById('sanad-members-js');
+    var isNew = !script;
+    if (isNew) {
+      script = document.createElement('script');
+      script.id = 'sanad-members-js';
+      script.src = 'member/members.js?v=20261227d';
+    }
+    var onMembers = function () {
       try {
         var data = (typeof MEMBERS !== 'undefined') ? MEMBERS : null;
         if (data) {
@@ -40,7 +45,9 @@
       } catch (error) { /* keep the rest of the extras working */ }
       run();
     };
-    document.head.appendChild(script);
+    if (typeof MEMBERS !== 'undefined') { onMembers(); return; }
+    script.addEventListener('load', onMembers);
+    if (isNew) document.head.appendChild(script);
   }
 
   function matchMember(rawName) {
@@ -544,8 +551,7 @@
       var card = event.target.closest('[class*="committee" i],[class*="team" i],[class*="person" i],[class*="card" i]');
       if (card && card.querySelectorAll('img').length <= 1) {
         member = match(card.querySelector('img') ? card.querySelector('img').alt : '') ||
-          match((card.textContent || '').trim().slice(0, 80)); } if (!member) { var targetText = (event.target.textContent || '').trim(); if (targetText.indexOf('دفعة') !== -1) member = match(targetText); } if (false) {);
-      }
+          match((card.textContent || '').trim().slice(0, 80)); } if (!member) { var targetText = (event.target.textContent || '').trim(); if (targetText.indexOf('دفعة') !== -1) member = match(targetText); }
     }
     if (!member) return;
     event.preventDefault();
@@ -688,10 +694,14 @@
   }
   function runAdmin() { buildAdmin(); collapsible(); }
   if (!collect()) {
-    var script = document.createElement('script');
-    script.src = 'member/members.js?v=20261227d';
-    script.onload = runAdmin;
-    document.head.appendChild(script);
+    var script = document.getElementById('sanad-members-js');
+    if (!script) {
+      script = document.createElement('script');
+      script.id = 'sanad-members-js';
+      script.src = 'member/members.js?v=20261227d';
+      document.head.appendChild(script);
+    }
+    script.addEventListener('load', runAdmin);
   }
   runAdmin();
   new MutationObserver(runAdmin).observe(document.documentElement, { childList: true, subtree: true });

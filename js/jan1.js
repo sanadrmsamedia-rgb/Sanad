@@ -401,81 +401,9 @@ function watchDonationSuccess(){var done=document.getElementById('rdone');
  if(done&&!done.classList.contains('hide')&&done.offsetParent!==null)showGiftAfterDonation();
  var t=document.body?document.body.innerText:'';
  if(giftSnapshot&&/تم استلام تبرعك|تم إرسال تبرعك|شكرًا لتبرعك|شكرا لتبرعك/.test(t))showGiftAfterDonation()}
-/* Friday charity share card on the same Quran-stand background as the banner */
-function fridayBg(){var img=document.querySelector('#fri img.frq,img.frq');
- document.querySelectorAll('canvas').forEach(function(cv){if(cv.dataset.jan1Fri)return;
-  var host=cv.closest('div');var label=host?host.parentElement.textContent:'';
-  if(!img||label.indexOf('صدقة الجمعة')<0)return;cv.dataset.jan1Fri='1';
-  var copy=document.createElement('canvas');copy.width=cv.width;copy.height=cv.height;
-  copy.getContext('2d').drawImage(cv,0,0);
-  var bg=new Image();bg.onload=function(){var x=cv.getContext('2d');
-   var s=Math.max(cv.width/bg.width,cv.height/bg.height);
-   x.drawImage(bg,(cv.width-bg.width*s)/2,(cv.height-bg.height*s)/2,bg.width*s,bg.height*s);
-   x.fillStyle='rgba(43,25,80,.45)';x.fillRect(0,0,cv.width,cv.height);
-   var m=54;x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=36;
-   x.drawImage(copy,m,m,cv.width-2*m,cv.height-2*m)};bg.src=img.src})}
-function boot(){themeCircle();operational();watchDonationSuccess();fridayBg()}
+function boot(){themeCircle();operational();watchDonationSuccess()}
 boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
  setTimeout(function(){p=false;boot()},500)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true})})();
-
-/* Friday share card preview/download/share on Quran-stand background */
-(function(){function boot(){var bg=document.querySelector('#fri img.frq,img.frq');if(!bg)return;
- document.querySelectorAll('dialog img').forEach(function(im){
-  if(im.dataset.jan1Fri||!im.src||im===bg)return;
-  var dlg=im.closest('dialog');if(!dlg||dlg.textContent.indexOf('بطاقة المشاركة')<0)return;
-  im.dataset.jan1Fri='1';var card=new Image();
-  card.onload=function(){var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
-   var x=c.getContext('2d');var b=new Image();
-   b.onload=function(){var s=Math.max(W/b.width,H/b.height);
-    x.drawImage(b,(W-b.width*s)/2,(H-b.height*s)/2,b.width*s,b.height*s);
-    x.fillStyle='rgba(43,25,80,.45)';x.fillRect(0,0,W,H);
-    var m=54;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=36;
-    x.drawImage(card,m,m,W-2*m,H-2*m);
-    var url=c.toDataURL('image/png');im.src=url;im.dataset.jan1Url=url};
-   b.src=bg.src};card.src=im.src})}
- document.addEventListener('click',function(e){var btn=e.target.closest&&e.target.closest('button');
-  if(!btn)return;var dlg=btn.closest('dialog');if(!dlg)return;
-  var im=dlg.querySelector('img[data-jan1-url]');if(!im)return;
-  if(btn.textContent.indexOf('تنزيل')>-1){e.preventDefault();e.stopImmediatePropagation();
-   var a=document.createElement('a');a.download='sanad-friday.png';a.href=im.dataset.jan1Url;a.click()}
-  else if(btn.textContent.indexOf('مشاركة الصورة')>-1&&navigator.canShare){
-   e.preventDefault();e.stopImmediatePropagation();
-   fetch(im.dataset.jan1Url).then(function(r){return r.blob()}).then(function(blob){
-    var f=new File([blob],'sanad-friday.png',{type:'image/png'});
-    if(navigator.canShare({files:[f]}))navigator.share({files:[f],title:'صدقة الجمعة — سند'})})}},true);
- boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
-  setTimeout(function(){p=false;boot()},500)}).observe(document.documentElement,{childList:true,subtree:true})})();
-
-/* Friday card = جمعة مباركة section design exactly */
-(function(){function boot(){var bg=document.querySelector('#fri img.frq,img.frq');if(!bg)return;
- document.querySelectorAll('dialog img[data-jan1-url]').forEach(function(im){
-  if(im.dataset.jan1Fri2)return;im.dataset.jan1Fri2='1';
-  var orig=new Image();orig.onload=function(){var b=new Image();b.onload=function(){
-   var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
-   var s=Math.max(W/b.width,H/b.height);
-   x.drawImage(b,(W-b.width*s)/2,(H-b.height*s)/2,b.width*s,b.height*s);
-   var gr=x.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(36,18,72,.88)');
-   gr.addColorStop(.55,'rgba(60,32,110,.62)');gr.addColorStop(1,'rgba(60,32,110,.18)');
-   x.fillStyle=gr;x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#fff';
-   x.font='700 44px Tahoma,Arial';x.fillText('سند | Sanad',W/2,110);
-   x.font='700 96px Tahoma,Arial';x.fillText('جمعة مباركة',W/2,300);
-   x.font='700 58px Tahoma,Arial';x.fillStyle='#ffd9e8';x.fillText('لا تنسوا صدقة الجمعة',W/2,410);
-   x.fillStyle='#fff';x.font='40px Tahoma,Arial';
-   x.fillText('قال رسول الله ﷺ: «ما نقص مال من صدقة»',W/2,520);
-   var amt='';var ai=document.querySelector('#amount,input[name=amount]');
-   if(ai&&ai.value)amt=Number(ai.value).toLocaleString('en-US');
-   if(!amt){var sel=document.querySelector('[aria-pressed=true]');
-    if(sel&&/[0-9]/.test(sel.textContent))amt=sel.textContent.trim()}
-   if(amt){x.font='700 72px Tahoma,Arial';x.fillText(amt+' ج.س',W/2,660)}
-   x.font='38px Tahoma,Arial';x.fillText('تبرعك اليوم سند لطالب طب',W/2,760);
-   /* QR cropped from the generated card, on white like the banner section */
-   x.fillStyle='#fff';x.beginPath();x.roundRect(W/2-150,830,300,300,24);x.fill();
-   x.drawImage(orig,orig.width*.62,orig.height*.68,orig.width*.30,orig.height*.24,W/2-135,845,270,270);
-   x.fillStyle='#fff';x.font='700 40px Tahoma,Arial';x.fillText('sanadrmsa.org',W/2,1220);
-   var url=c.toDataURL('image/png');im.src=url;im.dataset.jan1Url=url};
-   b.src=bg.src};orig.src=im.dataset.jan1Url})}
- boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
-  setTimeout(function(){p=false;boot()},600)}).observe(document.documentElement,{childList:true,subtree:true})})();
 
 /* large vertical certificate with Sanad + association logos */
 (function(){function logos(){return Array.prototype.slice.call(document.querySelectorAll('header img')).slice(0,2)}
@@ -486,30 +414,7 @@ function makePng(cb){var c=document.querySelector('.gift-cert');if(!c){cb(null);
 if(!ls.length){text();return}ls.forEach(function(im,i){var n=new Image();n.onload=n.onerror=function(){if(n.width){var h=150,w=h*n.width/n.height;if(w>400){w=400;h=w*n.height/n.width}x.drawImage(n,i===0?920-w:160,110,w,h)}if(++done===ls.length)text()};n.src=im.src})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,a');if(!b)return;var t=b.textContent||'';if(!/شهادة/.test(t)||!/تنزيل|تحميل|مشاركة|PNG/i.test(t))return;if(!document.querySelector('.gift-cert'))return;e.preventDefault();e.stopImmediatePropagation();var share=/مشاركة/.test(t);makePng(function(blob){if(!blob)return;var f=new File([blob],'sanad-certificate.png',{type:'image/png'});if(share&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'شهادة سند'}).catch(function(){})}else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sanad-certificate.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}})},true);})();
 
-/* Friday card: real QR to sanadrmsa.org + selected amount */
-(function(){function fix(){document.querySelectorAll('dialog img[data-jan1-fri2]:not([data-qrfix])').forEach(function(img){img.setAttribute('data-qrfix','1');var base=new Image();base.onload=function(){var qr=new Image();qr.crossOrigin='anonymous';qr.onload=function(){try{var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;var x=cv.getContext('2d');x.drawImage(base,0,0,1080,1350);var amt='';var p=document.querySelector('[aria-pressed=true]');document.querySelectorAll('[aria-pressed=true]').forEach(function(e){if(/[0-9]/.test(e.textContent)&&/ج/.test(e.textContent))amt=e.textContent.trim()});if(amt){x.textAlign='center';x.font='700 52px Tahoma,Arial';x.fillStyle='#ffd9e6';x.fillText(amt,540,855)}x.fillStyle='#ffffff';x.beginPath();x.roundRect(405,885,270,270,28);x.fill();x.drawImage(qr,425,905,230,230);var url=cv.toDataURL('image/png');img.src=url;img.dataset.jan1Url=url}catch(e){}};qr.src='https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data='+encodeURIComponent('https://sanadrmsa.org/')};base.src=img.src})}setInterval(fix,800)})();
-
-/* Friday card final: exact section writing, black QR on white + account number */
-(function(){function fix(){document.querySelectorAll('dialog img[data-qrfix]:not([data-frifinal])').forEach(function(img){img.setAttribute('data-frifinal','1');var base=new Image();base.onload=function(){var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;var x=cv.getContext('2d');x.drawImage(base,0,0,1080,1350);x.fillStyle='rgba(35,20,60,.88)';x.fillRect(90,500,900,230);x.textAlign='center';x.fillStyle='#ffffff';x.font='400 44px Tahoma,Arial';x.fillText('قال رسول الله صلى الله عليه وسلم:',540,565);x.font='700 62px Tahoma,Arial';x.fillText('«ما نقصت صدقةٌ من مالٍ»',540,645);x.font='400 36px Tahoma,Arial';x.fillText('رواه مسلم',540,705);x.fillStyle='rgba(35,20,60,.92)';x.fillRect(190,1160,700,150);x.fillStyle='#ffffff';x.font='700 54px Tahoma,Arial';x.fillText('بنكك 2938718',540,1235);x.font='700 34px Tahoma,Arial';x.fillText('sanadrmsa.org',540,1290);var url=cv.toDataURL('image/png');img.src=url;img.dataset.jan1Url=url};base.src=img.src})}setInterval(fix,900)})();
-
-(function(){var seen=new WeakMap();setInterval(function(){document.querySelectorAll('dialog img[data-qrfix]').forEach(function(img){if(seen.get(img)===img.src.length)return;seen.set(img,img.src.length);img.removeAttribute('data-frifinal')})},1000)})();
-
-/* Friday card: association + Sanad logos at top */
-(function(){var done=new WeakMap();function fix(){document.querySelectorAll('dialog img[data-frifinal]').forEach(function(img){if(done.get(img)===img.src.length)return;done.set(img,img.src.length);var ls=Array.prototype.slice.call(document.querySelectorAll('header img')).slice(0,2);if(!ls.length)return;var base=new Image();base.onload=function(){var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;var x=cv.getContext('2d');x.drawImage(base,0,0,1080,1350);x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.roundRect(48,42,984,150,36);x.fill();var n=0;ls.forEach(function(im,i){var t=new Image();t.onload=t.onerror=function(){if(t.width){var h=110,w=h*t.width/t.height;if(w>420){w=420;h=w*t.height/t.width}x.drawImage(t,i===0?1000-w:80,62+(110-h)/2,w,h)}if(++n===ls.length){var url=cv.toDataURL('image/png');done.set(img,url.length);img.src=url;img.dataset.jan1Url=url}};t.src=im.src})};base.src=img.src})}setInterval(fix,1000)})();
-
-/* Friday card barcode: reuse the site Bankak QR image/canvas */
-(function(){var done=new WeakMap();function qrSrc(){var c=document.querySelector('#donate canvas,canvas');if(c&&c.width>50)return c.toDataURL();var ims=Array.prototype.slice.call(document.querySelectorAll('img')).filter(function(i){return !i.closest('header')&&!i.closest('dialog')});var hit=ims.filter(function(i){return /qr|bankak|2938718|باركود/i.test((i.alt||'')+' '+(i.src||'').slice(0,80))})[0];if(hit)return hit.src;var sq=ims.filter(function(i){return i.naturalWidth>80&&Math.abs(i.naturalWidth-i.naturalHeight)<20})[0];return sq?sq.src:null}
-function fix(){document.querySelectorAll('dialog img[data-frifinal]').forEach(function(img){if(done.get(img)===img.src.length)return;var src=qrSrc();if(!src)return;done.set(img,img.src.length);var base=new Image();base.onload=function(){var qr=new Image();qr.onload=function(){var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;var x=cv.getContext('2d');x.drawImage(base,0,0,1080,1350);x.fillStyle='#ffffff';x.beginPath();x.roundRect(405,885,270,270,28);x.fill();x.drawImage(qr,425,905,230,230);var url=cv.toDataURL('image/png');done.set(img,url.length);img.src=url;img.dataset.jan1Url=url};qr.src=src};base.src=img.src})}setInterval(fix,1100)})();
-
-/* progress circle percentage: dark text on the white circle in night mode */
+/* progress circle percentage contrast */
 (function(){function fix(){if(document.documentElement.getAttribute('data-theme')!=='dark')return;document.querySelectorAll('main *').forEach(function(e){if(e.children.length===0&&/^\d+(\.\d+)?%$/.test(e.textContent.trim())){e.style.setProperty('color','#2b2140','important');if(e.parentElement)e.parentElement.style.setProperty('color','#2b2140','important')}})}setInterval(fix,900);fix()})();
-
 (function(){function fix(){if(document.documentElement.getAttribute('data-theme')!=='dark')return;var list=Array.prototype.slice.call(document.querySelectorAll('main *')).filter(function(e){return e.children.length===0&&/^\d+(\.\d+)?%$/.test(e.textContent.trim())});list.forEach(function(e,i){e.style.setProperty('color',i===0?'#2b2140':'#f5f0ff','important')})}setInterval(fix,1000)})();
-
-/* Friday card: black QR on white using site encoder */
-(function(){var done=new WeakMap();function fix(){if(!window.SanadQR)return;document.querySelectorAll('dialog img[data-frifinal]').forEach(function(img){if(done.get(img)===img.src.length)return;done.set(img,img.src.length);var base=new Image();base.onload=function(){var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;var x=cv.getContext('2d');x.drawImage(base,0,0,1080,1350);window.SanadQR.draw(x,'https://sanadrmsa.org/',540,880,250);var url=cv.toDataURL('image/png');done.set(img,url.length);img.src=url;img.dataset.jan1Url=url};base.src=img.src})}setInterval(fix,1200)})();
-
 (function(){function fix(){if(document.documentElement.getAttribute('data-theme')!=='dark')return;var list=Array.prototype.slice.call(document.querySelectorAll('main *')).filter(function(e){return e.children.length===0&&/^\d+(\.\d+)?%$/.test(e.textContent.trim())});list.forEach(function(e,i){e.style.setProperty('color',i===0?'#2b2140':'#f5f0ff','important')})}setInterval(fix,400)})();
-
-/* Friday card final combined: logos + exact writing + QR + account, redrawn together */
-(function(){var done=new WeakMap();function fix(){if(!window.SanadQR)return;document.querySelectorAll('dialog img[data-frifinal]').forEach(function(img){if(done.get(img)===img.src.length)return;done.set(img,img.src.length);var ls=Array.prototype.slice.call(document.querySelectorAll('header img')).slice(0,2);var base=new Image();base.onload=function(){var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;var x=cv.getContext('2d');x.drawImage(base,0,0,1080,1350);x.fillStyle='rgba(35,20,60,.88)';x.fillRect(90,500,900,230);x.textAlign='center';x.fillStyle='#ffffff';x.font='400 44px Tahoma,Arial';x.fillText('قال رسول الله صلى الله عليه وسلم:',540,565);x.font='700 62px Tahoma,Arial';x.fillText('«ما نقصت صدقةٌ من مالٍ»',540,645);x.font='400 36px Tahoma,Arial';x.fillText('رواه مسلم',540,705);window.SanadQR.draw(x,'https://sanadrmsa.org/',540,880,250);x.fillStyle='rgba(35,20,60,.92)';x.fillRect(190,1160,700,150);x.fillStyle='#ffffff';x.font='700 54px Tahoma,Arial';x.fillText('بنكك 2938718',540,1235);x.font='700 34px Tahoma,Arial';x.fillText('sanadrmsa.org',540,1290);x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.roundRect(48,42,984,150,36);x.fill();var n=0;function fin(){var url=cv.toDataURL('image/png');done.set(img,url.length);img.src=url;img.dataset.jan1Url=url}if(!ls.length){fin();return}ls.forEach(function(im,i){var t=new Image();t.onload=t.onerror=function(){if(t.width){var h=110,w=h*t.width/t.height;if(w>420){w=420;h=w*t.height/t.width}x.drawImage(t,i===0?1000-w:80,62+(110-h)/2,w,h)}if(++n===ls.length)fin()};t.src=im.src})};base.src=img.src})}setInterval(fix,500)})();

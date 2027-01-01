@@ -304,7 +304,38 @@ function drawQr(x,url,cx,top,box){
   if(qr[j][i])x.fillRect(ox+(i+quiet)*cell,oy+(j+quiet)*cell,cell+0.5,cell+0.5);
 }
 
+/* Friday card: same layout as the Jumuah banner, follows the dark / white theme */
+async function drawFriday(){
+ if(document.fonts&&document.fonts.load){try{await Promise.all([document.fonts.load('700 100px "IBM Plex Sans Arabic"'),document.fonts.load('400 50px "IBM Plex Sans Arabic"')])}catch(e){}}
+ var dark=document.documentElement.getAttribute("data-theme")==="dark",ar=lang==="ar";
+ var el=function(q){var n=document.querySelector(q);return loadImg(n&&n.src)};
+ var im=await Promise.all([el("header .bar > img"),el(".rmsa img"),el("#fri img.frq")]);
+ var W=1080,H=1600,c=document.createElement("canvas");c.width=W;c.height=H;
+ var x=c.getContext("2d"),ink=dark?"#FFFFFF":"#4A2B68",soft=dark?"#D9D0EC":"#6B5A8C";
+ x.fillStyle=dark?"#221B3A":"#FFFFFF";x.fillRect(0,0,W,H);
+ x.fillStyle=dark?"#DCC897":"#D9B45F";
+ [[150,430],[575,525],[95,905],[815,1025],[985,290]].forEach(function(p){x.beginPath();x.arc(p[0],p[1],9,0,7);x.fill()});
+ if(im[1])x.drawImage(im[1],W-200,60,120,120*im[1].height/im[1].width);
+ if(im[0]){var sw=300,sh=sw*im[0].height/im[0].width,lc=document.createElement("canvas");lc.width=im[0].width;lc.height=im[0].height;
+  var lx=lc.getContext("2d");lx.drawImage(im[0],0,0);lx.globalCompositeOperation="source-in";lx.fillStyle=dark?"#FFFFFF":"#67439F";lx.fillRect(0,0,lc.width,lc.height);
+  x.drawImage(lc,80,120-sh/2,sw,sh)}
+ x.direction=ar?"rtl":"ltr";x.textAlign=ar?"right":"left";var tx=ar?W-80:80;
+ function line(k,font,color,y){var size=font;do{x.font=(font>55?"700 ":"400 ")+size+"px "+FONT;size-=2}while(x.measureText(t(k)).width>W-160&&size>24);x.fillStyle=color;x.fillText(t(k),tx,y)}
+ line("frg",104,ink,315);line("frq",46,soft,410);line("frh",58,ink,500);line("frs",36,soft,575);
+ if(im[2]){var s=Math.min(780/im[2].width,590/im[2].height),w=im[2].width*s,h=im[2].height*s;x.drawImage(im[2],(W-w)/2,620+(590-h)/2,w,h)}
+ /* donation code: QR + Bankak account, in place of the donate button */
+ x.fillStyle=dark?"#FFFFFF":"#F6F1FB";rr(x,80,1255,W-160,285,36);x.fill();
+ var qx=ar?100:W-360;drawQr(x,BASE+"#donate",qx+130,1267,260);
+ var cx=ar?660:420;x.textAlign="center";x.fillStyle="#4A2B68";x.font="700 40px "+FONT;
+ x.fillText(ar?"امسح الرمز للتبرع":"Scan to donate",cx,1335);
+ x.font="400 32px "+FONT;x.fillStyle="#6B5A8C";x.fillText(ar?"أو حوّل عبر بنكك":"or transfer via Bankak",cx,1390);
+ x.direction="ltr";x.font="700 66px "+FONT;x.fillStyle="#4A2B68";x.fillText("2938718",cx,1465);
+ x.direction=ar?"rtl":"ltr";x.font="400 28px "+FONT;x.fillStyle="#6B5A8C";x.fillText(ar?"رأفة عادل سيداحمد":"Raafa Adil Sidahmed",cx,1510);
+ return c;
+}
+
 async function drawCard(kind,d){
+ if(kind==="friday")return drawFriday();
  if(document.fonts&&document.fonts.load){
   try{await Promise.all([document.fonts.load('700 60px "IBM Plex Sans Arabic"'),
    document.fonts.load('400 40px "IBM Plex Sans Arabic"')])}catch(e){}
