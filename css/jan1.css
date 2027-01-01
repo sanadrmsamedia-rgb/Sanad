@@ -155,3 +155,11 @@ html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal .btn
 
 html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal .btn.alt,html[data-theme=dark] body #sanad-operational-modal#sanad-operational-modal button:not(.btn){color:#2b2140!important;-webkit-text-fill-color:#2b2140!important}
 
+
+.gift-cert.bg-night,.gift-cert.bg-night div,.gift-cert.bg-night p{color:#f4eefc!important;-webkit-text-fill-color:#f4eefc!important}
+.gift-cert.bg-night h4{color:var(--cert,#df5e89)!important;-webkit-text-fill-color:var(--cert,#df5e89)!important}
+
+
+
+html[data-theme=dark] body .gift-cert.bg-night,html[data-theme=dark] body .gift-cert.bg-night div,html[data-theme=dark] body .gift-cert.bg-night p{color:#f4eefc!important;-webkit-text-fill-color:#f4eefc!important}
+
