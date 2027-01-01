@@ -171,3 +171,4 @@ img[alt*='Sanad'],.gift-cert img[alt*='Sanad'],header img[alt*='سند']{transfo
 .gift-cert .gc-en,.gift-cert .ref2-sub,.gift-cert .ref2-en{margin-top:14px!important;line-height:1.55!important;letter-spacing:.02em}
 .gift-cert h4{line-height:1.35!important;margin-bottom:6px!important}
 [dir=ltr] .gift-cert .gc-en{margin-top:10px!important}
+header .bar>img,.logo-panel img{transform:scaleX(-1)!important}
