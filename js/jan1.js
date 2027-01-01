@@ -503,3 +503,5 @@ function fix(){document.querySelectorAll('dialog img[data-frifinal]').forEach(fu
 
 /* progress circle percentage: dark text on the white circle in night mode */
 (function(){function fix(){if(document.documentElement.getAttribute('data-theme')!=='dark')return;document.querySelectorAll('main *').forEach(function(e){if(e.children.length===0&&/^\d+(\.\d+)?%$/.test(e.textContent.trim())){e.style.setProperty('color','#2b2140','important');if(e.parentElement)e.parentElement.style.setProperty('color','#2b2140','important')}})}setInterval(fix,900);fix()})();
+
+(function(){function fix(){if(document.documentElement.getAttribute('data-theme')!=='dark')return;var list=Array.prototype.slice.call(document.querySelectorAll('main *')).filter(function(e){return e.children.length===0&&/^\d+(\.\d+)?%$/.test(e.textContent.trim())});list.forEach(function(e,i){e.style.setProperty('color',i===0?'#2b2140':'#f5f0ff','important')})}setInterval(fix,1000)})();
