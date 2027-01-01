@@ -115,3 +115,18 @@ html[data-theme=dark] body [aria-pressed=true]:not(.x):not(.y),html[data-theme=d
 html[data-theme=dark] body .btn:not(.alt):not(.x):not(.y),html[data-theme=dark] body dialog button.btn:not(.alt):not(.x):not(.y){color:#fff!important}
 
 html[data-theme=dark] body [style*=conic]:not(.x):not(.y),html[data-theme=dark] body [style*=conic] *:not(.x):not(.y){color:#2b2140!important}
+
+/* Card review: fixes for white and dark modes */
+#needs{padding-inline:16px !important;box-sizing:border-box}
+#copylink:empty{display:none !important}
+html[data-theme=dark] #tabs.tabnav button:not(.on):not(.active):not([aria-selected=true]):not([aria-current]){background:transparent !important}
+html[data-theme=dark] #mob_cta_btn{background:#c94a76 !important;color:#fff !important}
+html[data-theme=dark] #mob_cta_btn *{color:#fff !important}
+html[data-theme=dark] #sk_d.drop svg{color:#67439f !important;stroke:#67439f !important}
+html[data-theme=dark] #sk_do.donut2 b,html[data-theme=dark] #sk_do.donut2 b *{color:#2b2140 !important}
+@media (max-width:420px){body>header .wrap,body>header{column-gap:6px !important}body>header .theme-toggle{margin:0 !important}}
+html[data-theme=dark] #sk_d.drop>i{color:#67439f !important}
+@media (max-width:420px){body>header .wrap.bar{gap:6px !important}body>header .wrap.bar .btn{padding-inline:9px !important}body>header .wrap.bar>img{max-width:88px;height:auto}body>header .wrap.bar .theme-toggle{flex:0 0 auto;width:28px}}
+html[data-theme=dark] #sk_alltime.alltime-box{background:#4A2B68 !important}
+html[data-theme=dark] .card.gcard .goal,html[data-theme=dark] .card.gcard .donut-col{background:transparent !important}
+html[data-theme=dark] body>header .wrap.bar .btn.alt{background:#f1eafd !important;color:#2b2140 !important;-webkit-text-fill-color:#2b2140 !important}
