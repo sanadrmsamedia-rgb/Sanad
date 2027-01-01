@@ -521,3 +521,5 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 
 /* Clean old gift texts */
 (function(){function fix(){document.querySelectorAll('label,p,div,span').forEach(function(el){if(el.children.length)return;var t=el.textContent;if(/إيميل المستلم \(لو موجود/.test(t))el.textContent='إيميل المستلم';if(/بعد التحقق من تبرعك يمكنك إرسال الشهادة عبر واتساب/.test(t))el.textContent='الشهادة حتترسل من فريق سند إلى إيميل المستلم بعد التحقق من التبرع.'})}setInterval(fix,300);fix()})();
+
+(function(){function fix(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(/إيميل المستلم \(لو موجود/.test(n.nodeValue))n.nodeValue='إيميل المستلم';if(/بعد التحقق من تبرعك يمكنك إرسال الشهادة عبر واتساب/.test(n.nodeValue))n.nodeValue='الشهادة حتترسل من فريق سند إلى إيميل المستلم بعد التحقق من التبرع.'}}setInterval(fix,300);fix()})();
