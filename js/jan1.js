@@ -445,3 +445,34 @@ boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
     if(navigator.canShare({files:[f]}))navigator.share({files:[f],title:'صدقة الجمعة — سند'})})}},true);
  boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
   setTimeout(function(){p=false;boot()},500)}).observe(document.documentElement,{childList:true,subtree:true})})();
+
+/* Friday card = جمعة مباركة section design exactly */
+(function(){function boot(){var bg=document.querySelector('#fri img.frq,img.frq');if(!bg)return;
+ document.querySelectorAll('dialog img[data-jan1-url]').forEach(function(im){
+  if(im.dataset.jan1Fri2)return;im.dataset.jan1Fri2='1';
+  var orig=new Image();orig.onload=function(){var b=new Image();b.onload=function(){
+   var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+   var s=Math.max(W/b.width,H/b.height);
+   x.drawImage(b,(W-b.width*s)/2,(H-b.height*s)/2,b.width*s,b.height*s);
+   var gr=x.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(36,18,72,.88)');
+   gr.addColorStop(.55,'rgba(60,32,110,.62)');gr.addColorStop(1,'rgba(60,32,110,.18)');
+   x.fillStyle=gr;x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#fff';
+   x.font='700 44px Tahoma,Arial';x.fillText('سند | Sanad',W/2,110);
+   x.font='700 96px Tahoma,Arial';x.fillText('جمعة مباركة',W/2,300);
+   x.font='700 58px Tahoma,Arial';x.fillStyle='#ffd9e8';x.fillText('لا تنسوا صدقة الجمعة',W/2,410);
+   x.fillStyle='#fff';x.font='40px Tahoma,Arial';
+   x.fillText('قال رسول الله ﷺ: «ما نقص مال من صدقة»',W/2,520);
+   var amt='';var ai=document.querySelector('#amount,input[name=amount]');
+   if(ai&&ai.value)amt=Number(ai.value).toLocaleString('en-US');
+   if(!amt){var sel=document.querySelector('[aria-pressed=true]');
+    if(sel&&/[0-9]/.test(sel.textContent))amt=sel.textContent.trim()}
+   if(amt){x.font='700 72px Tahoma,Arial';x.fillText(amt+' ج.س',W/2,660)}
+   x.font='38px Tahoma,Arial';x.fillText('تبرعك اليوم سند لطالب طب',W/2,760);
+   /* QR cropped from the generated card, on white like the banner section */
+   x.fillStyle='#fff';x.beginPath();x.roundRect(W/2-150,830,300,300,24);x.fill();
+   x.drawImage(orig,orig.width*.62,orig.height*.68,orig.width*.30,orig.height*.24,W/2-135,845,270,270);
+   x.fillStyle='#fff';x.font='700 40px Tahoma,Arial';x.fillText('sanadrmsa.org',W/2,1220);
+   var url=c.toDataURL('image/png');im.src=url;im.dataset.jan1Url=url};
+   b.src=bg.src};orig.src=im.dataset.jan1Url})}
+ boot();var p=false;new MutationObserver(function(){if(p)return;p=true;
+  setTimeout(function(){p=false;boot()},600)}).observe(document.documentElement,{childList:true,subtree:true})})();
