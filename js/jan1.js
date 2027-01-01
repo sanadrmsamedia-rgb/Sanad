@@ -258,7 +258,7 @@ function draw(){var b=BG[g.bg]||BG.rose,col=g.bg==='night'?'#f4eefc':g.color,gr=
  var im=[].slice.call(document.querySelectorAll('.bar img'),0,2).filter(function(i){return i.complete&&i.naturalWidth});
  var w=im.map(function(i){return 130*i.naturalWidth/i.naturalHeight}),left=540-(w.reduce(function(a,n){return a+n},0)+40*(im.length-1))/2;
  if(g.bg==='night'&&im.length){x.fillStyle='#fff';x.fillRect(180,90,720,170)}
- im.forEach(function(i,n){if(n===1){x.save();x.translate(left+w[n],0);x.scale(-1,1);x.drawImage(i,0,110,w[n],130);x.restore()}else x.drawImage(i,left,110,w[n],130);left+=w[n]+40});
+ im.forEach(function(i,n){x.drawImage(i,left,110,w[n],130);left+=w[n]+40});
  x.textAlign='center';text('شهادة تبرع إهداء',380,68,800,col);text('Gift donation certificate',472,36,600,col);
  text('تم التبرع لمبادرة سند لدعم الرسوم الدراسية لطلاب الطب باسم',540,36,400,b[2],56);
  text(val('gift_to')||'........................',720,72,800,col,86);
